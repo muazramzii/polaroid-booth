@@ -147,7 +147,10 @@ const ctx = canvas.getContext('2d');
 
 let tpl = null;        // template dipilih
 let tplImg = null;     // HTMLImageElement
-let shots = [];        // canvas selfie yang dah diambil
+let shots = [];        // satu untuk setiap slot; null = belum diambil
+let retake = null;     // {i, shot} semasa ulang satu gambar
+let facing = 'user';   // 'user' = depan, 'environment' = belakang
+let camSession = 0;
 let stream = null;
 let busy = false;
 let raf = 0;
@@ -175,48 +178,76 @@ function loadImage(src) {
   });
 }
 
+// Slot kosong seterusnya (-1 kalau semua dah penuh).
+const nextSlot = () => shots.findIndex((s) => !s);
+
 async function selectTemplate(t) {
   tpl = t;
   tplImg = await loadImage(t.src);
   canvas.width = tplImg.naturalWidth;
   canvas.height = tplImg.naturalHeight;
-  shots = [];
+  shots = Array(t.slots.length).fill(null);
+  retake = null;
+  resetEdits();
+  openCamera();
+}
+
+function openCamera() {
   busy = false;
   $('countdown').hidden = true;
   $('flash').hidden = true;
+  $('btn-back').textContent = retake ? '← Kembali ke hasil' : '← Tukar template';
   show('camera');
   updateInfo();
-  await startCamera();
+  render(ctx, false);
+  startCamera();
 }
 
 function updateInfo() {
-  $('shot-info').textContent = tpl.slots.length > 1
-    ? `Gambar ${Math.min(shots.length + 1, tpl.slots.length)} / ${tpl.slots.length}` : '';
+  $('shot-info').textContent = tpl.slots.length > 1 && nextSlot() >= 0
+    ? `Gambar ${nextSlot() + 1} / ${tpl.slots.length}` : '';
 }
 
 // ---------- Kamera ----------
 async function startCamera() {
+  stopCamera();
+  const session = camSession;
   $('cam-error').hidden = true;
   setButtons(false);
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } },
+    const s = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1280 } },
       audio: false,
     });
-    video.srcObject = stream;
+    // pengguna dah keluar / tukar kamera semasa menunggu
+    if (session !== camSession) { s.getTracks().forEach((t) => t.stop()); return; }
+    stream = s;
+    video.srcObject = s;
     await video.play();
+    if (session !== camSession) return;
     loop();
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+    $('btn-flip').hidden = cams.length < 2;
   } catch (e) {
-    $('cam-error').textContent = 'Tak dapat buka kamera. Sila benarkan akses kamera dan guna HTTPS. (' + e.name + ')';
+    if (session !== camSession) return;
+    $('cam-error').textContent = 'Tak dapat buka kamera. Benarkan akses kamera, atau pilih gambar dari Galeri. (' + e.name + ')';
     $('cam-error').hidden = false;
-    setButtons(true);
+    $('btn-snap').disabled = $('btn-timer').disabled = true;
   }
 }
 
 function stopCamera() {
+  camSession++;
   cancelAnimationFrame(raf);
   if (stream) stream.getTracks().forEach((t) => t.stop());
   stream = null;
+  video.srcObject = null;
+}
+
+// Kamera depan dicerminkan macam selfie; kamera belakang tidak.
+function isMirrored() {
+  const setting = stream?.getVideoTracks()[0]?.getSettings().facingMode;
+  return (setting || facing) !== 'environment';
 }
 
 // ---------- Lukis ----------
@@ -293,9 +324,9 @@ function render(c, withLive) {
       return;
     }
     drawPlaceholder(c, slot, i + 1);
-    if (withLive && i === shots.length && video.videoWidth) {
+    if (withLive && i === nextSlot() && video.videoWidth) {
       const f = grabFrame();
-      drawIntoSlot(c, slot, f, f.width, f.height, true);
+      drawIntoSlot(c, slot, f, f.width, f.height, isMirrored());
     }
   });
   drawOver(c);
@@ -317,12 +348,12 @@ async function countdown(n) {
 }
 
 function snapFrame() {
-  // Simpan frame video (dicerminkan, macam selfie) ke canvas sendiri.
+  // Simpan frame video ke canvas sendiri.
   const c = document.createElement('canvas');
   const f = grabFrame();
   c.width = f.width; c.height = f.height;
   const x = c.getContext('2d');
-  x.translate(c.width, 0); x.scale(-1, 1);
+  if (isMirrored()) { x.translate(c.width, 0); x.scale(-1, 1); }
   x.drawImage(f, 0, 0);
   return c;
 }
@@ -330,6 +361,8 @@ function snapFrame() {
 function setButtons(disabled) {
   $('btn-snap').disabled = disabled;
   $('btn-timer').disabled = disabled;
+  $('btn-gallery').disabled = disabled;
+  $('btn-flip').disabled = disabled;
   if (disabled) closeMenu();
 }
 
@@ -339,16 +372,16 @@ function flash() {
   setTimeout(() => (f.hidden = true), 400);
 }
 
-// Snap terus: satu tekan = satu gambar (isi slot seterusnya).
+// Snap terus: satu tekan = satu gambar (isi slot kosong seterusnya).
 async function snapNow() {
   if (busy || !video.videoWidth) return;
   busy = true; setButtons(true);
-  shots.push(snapFrame());
+  shots[nextSlot()] = snapFrame();
   flash();
   updateInfo();
   await sleep(350);
   busy = false;
-  if (shots.length >= tpl.slots.length) finish(); else setButtons(false);
+  if (nextSlot() < 0) finish(); else setButtons(false);
 }
 
 // Timer: kira mundur `sec` saat sebelum setiap gambar, sampai semua slot penuh.
@@ -356,10 +389,10 @@ async function snapTimer(sec) {
   if (busy || !video.videoWidth) return;
   busy = true; setButtons(true);
   try {
-    while (shots.length < tpl.slots.length) {
+    while (nextSlot() >= 0) {
       updateInfo();
       await countdown(sec);
-      shots.push(snapFrame());
+      shots[nextSlot()] = snapFrame();
       flash();
       await sleep(700);
     }
@@ -367,6 +400,48 @@ async function snapTimer(sec) {
   } finally {
     busy = false;
     if (stream) setButtons(false);
+  }
+}
+
+// ---------- Galeri ----------
+// Kecilkan gambar besar supaya telefon tak kehabisan memori.
+async function fileToShot(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url);
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function addFromGallery(files) {
+  if (busy || !files.length) return;
+  busy = true; setButtons(true);
+  $('cam-error').hidden = true;
+  const session = camSession;
+  for (const file of files) {
+    if (nextSlot() < 0) break;
+    try {
+      const shot = await fileToShot(file);
+      if (session !== camSession) return;
+      shots[nextSlot()] = shot;
+    } catch {
+      $('cam-error').textContent = 'Gambar itu tak dapat dibuka. Cuba gambar JPG atau PNG.';
+      $('cam-error').hidden = false;
+    }
+  }
+  busy = false;
+  updateInfo();
+  render(ctx, !!stream);
+  if (nextSlot() < 0) finish();
+  else {
+    setButtons(false);
+    if (!stream) $('btn-snap').disabled = $('btn-timer').disabled = true;
   }
 }
 
@@ -393,6 +468,8 @@ document.addEventListener('click', closeMenu);
 let filterId = 'none';
 let renderJob = 0;
 let resultUrl = null;
+let base = null;       // template + selfie berfilter, belum ada teks
+let textPos = null;    // {x, y} sebagai pecahan 0..1 daripada saiz gambar
 
 // Potong selfie ikut nisbah slot (size = piksel output), kemudian kenakan filter.
 function filtered(shot, w, h, filter, strength) {
@@ -411,13 +488,12 @@ function filtered(shot, w, h, filter, strength) {
 }
 
 // Filter dikenakan pada selfie sahaja; bingkai dan kucing kekal asal.
-function renderResult() {
-  const job = ++renderJob;
+function composeBase() {
   const filter = FILTERS.find((f) => f.id === filterId);
   const strength = Number($('strength').value) / 100;
-  const out = document.createElement('canvas');
-  out.width = tplImg.naturalWidth; out.height = tplImg.naturalHeight;
-  const o = out.getContext('2d');
+  base = document.createElement('canvas');
+  base.width = tplImg.naturalWidth; base.height = tplImg.naturalHeight;
+  const o = base.getContext('2d');
   o.drawImage(tplImg, 0, 0);
   tpl.slots.forEach((slot, i) => {
     const g = slotGeom(slot);
@@ -425,6 +501,79 @@ function renderResult() {
     drawIntoSlot(o, slot, f, f.width, f.height, false);
   });
   drawOver(o);
+}
+
+// ---------- Teks & tarikh ----------
+const FONTS = {
+  plain: '600 SIZEpx system-ui, sans-serif',
+  hand: 'SIZEpx "Bradley Hand", "Segoe Script", "Dancing Script", cursive',
+  classic: 'italic SIZEpx Georgia, "Times New Roman", serif',
+};
+
+function textLines() {
+  const lines = [];
+  const text = $('text-input').value.trim();
+  if (text) lines.push({ text, scale: 1 });
+  const d = $('date-input').value;
+  if ($('date-on').checked && d) {
+    const [y, m, day] = d.split('-').map(Number);
+    lines.push({
+      text: new Date(y, m - 1, day).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }),
+      scale: text ? 0.65 : 1,
+    });
+  }
+  return lines;
+}
+
+function drawText(c) {
+  const lines = textLines();
+  if (!lines.length) return;
+  const W = c.canvas.width, H = c.canvas.height;
+  let size = W * Number($('text-size').value) / 100;
+  const font = (s) => FONTS[$('text-font').value].replace('SIZE', Math.round(s));
+  // kecilkan kalau teks lebih lebar daripada gambar
+  const widest = Math.max(...lines.map((l) => { c.font = font(size * l.scale); return c.measureText(l.text).width; }));
+  if (widest > W * 0.94) size *= (W * 0.94) / widest;
+  const height = lines.reduce((sum, l) => sum + size * l.scale * 1.25, 0);
+  const width = Math.min(widest, W * 0.94);
+  const pos = textPos || { x: 0.5, y: 1 - (height / 2) / H - 0.02 };
+  const x = Math.min(Math.max(pos.x * W, width / 2), W - width / 2);
+  const top = Math.min(Math.max(pos.y * H - height / 2, 0), H - height);
+
+  let color = $('text-color').value;
+  if (color === 'auto') {
+    // putih atas latar gelap, hitam atas latar cerah
+    const d = c.getImageData(x - width / 2, top, Math.max(1, width), Math.max(1, height)).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    color = sum / (d.length / 4) > 140 ? '#1b1113' : '#ffffff';
+  }
+  c.save();
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineJoin = 'round';
+  c.strokeStyle = color === '#1b1113' ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.45)';
+  c.fillStyle = color;
+  let y = top;
+  for (const l of lines) {
+    const s = size * l.scale;
+    c.font = font(s);
+    c.lineWidth = s * 0.1;
+    c.strokeText(l.text, x, y + s * 0.625);
+    c.fillText(l.text, x, y + s * 0.625);
+    y += s * 1.25;
+  }
+  c.restore();
+}
+
+function renderResult(recompose = true) {
+  const job = ++renderJob;
+  if (recompose || !base) composeBase();
+  const out = document.createElement('canvas');
+  out.width = base.width; out.height = base.height;
+  const o = out.getContext('2d', { willReadFrequently: true });
+  o.drawImage(base, 0, 0);
+  drawText(o);
   out.toBlob((blob) => {
     if (job !== renderJob) return; // ada pilihan lebih baru
     if (resultUrl) URL.revokeObjectURL(resultUrl);
@@ -456,22 +605,82 @@ function buildFilterList() {
   }
 }
 
-let strengthTimer = 0;
-$('strength').oninput = () => {
-  clearTimeout(strengthTimer);
-  strengthTimer = setTimeout(renderResult, 80);
+let editTimer = 0;
+function scheduleRender(recompose) {
+  clearTimeout(editTimer);
+  editTimer = setTimeout(() => renderResult(recompose), 120);
+}
+$('strength').oninput = () => scheduleRender(true);
+for (const id of ['text-input', 'date-on', 'date-input', 'text-font', 'text-color', 'text-size']) {
+  $(id).addEventListener('input', () => scheduleRender(false));
+}
+
+// Tekan pada gambar untuk letak teks di situ.
+$('result-img').onclick = (e) => {
+  if (!textLines().length) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  textPos = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  renderResult(false);
 };
 
-function finish() {
-  stopCamera();
+function resetEdits() {
   filterId = 'none';
+  textPos = null;
+  base = null;
   $('strength').value = 100;
   $('strength-wrap').hidden = true;
+  $('text-input').value = '';
+  $('date-on').checked = false;
+  const now = new Date();
+  $('date-input').value = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, '0')).join('-');
+}
+
+// ---------- Ulang satu gambar ----------
+function buildRetakeList() {
+  const list = $('retake-list');
+  list.replaceChildren();
+  $('retake-wrap').hidden = tpl.slots.length < 2;
+  tpl.slots.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'ghost';
+    b.textContent = i + 1;
+    b.setAttribute('aria-label', `Ulang gambar ${i + 1}`);
+    b.onclick = () => {
+      retake = { i, shot: shots[i] };
+      shots[i] = null;
+      openCamera();
+    };
+    list.appendChild(b);
+  });
+}
+
+// Filter dan teks kekal bila ulang satu gambar.
+function finish() {
+  stopCamera();
+  retake = null;
   buildFilterList();
+  buildRetakeList();
   renderResult();
 }
 
 $('btn-snap').onclick = snapNow;
-$('btn-back').onclick = () => { if (busy) return; stopCamera(); show('pick'); };
-$('btn-retake').onclick = () => selectTemplate(tpl);
+$('btn-gallery').onclick = () => $('file-input').click();
+$('file-input').onchange = (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  addFromGallery(files);
+};
+$('btn-flip').onclick = () => {
+  if (busy) return;
+  facing = facing === 'user' ? 'environment' : 'user';
+  startCamera();
+};
+$('btn-back').onclick = () => {
+  if (busy) return;
+  if (retake) { shots[retake.i] = retake.shot; finish(); return; }
+  stopCamera();
+  show('pick');
+};
+$('btn-retake').onclick = () => { shots.fill(null); retake = null; openCamera(); };
 $('btn-new').onclick = () => show('pick');

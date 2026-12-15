@@ -28,6 +28,11 @@
     </div>
     <p id="cam-error" class="error" hidden></p>
     <div class="actions">
+      <button id="btn-gallery" class="ghost">🖼 Galeri</button>
+      <button id="btn-flip" class="ghost" hidden>🔄 Tukar kamera</button>
+      <input id="file-input" type="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="actions">
       <button id="btn-snap" class="primary">📸 Snap</button>
       <div class="timer-wrap">
         <button id="btn-timer" class="primary alt" aria-haspopup="true" aria-expanded="false">⏱ Timer ▾</button>
@@ -46,8 +51,35 @@
     <img id="result-img" alt="Hasil polaroid">
     <div id="filter-list"></div>
     <label id="strength-wrap">Kekuatan <input id="strength" type="range" min="0" max="100" value="100"></label>
+    <div id="retake-wrap">
+      <span>Ulang gambar:</span>
+      <div id="retake-list"></div>
+    </div>
+    <div class="editor">
+      <input id="text-input" type="text" maxlength="40" placeholder="Tulis teks, cth: Aina &amp; Hafiz">
+      <div class="editor-row">
+        <label><input id="date-on" type="checkbox"> Tarikh</label>
+        <input id="date-input" type="date">
+      </div>
+      <div class="editor-row">
+        <select id="text-font" aria-label="Gaya tulisan">
+          <option value="plain">Biasa</option>
+          <option value="hand">Tulisan tangan</option>
+          <option value="classic">Klasik</option>
+        </select>
+        <select id="text-color" aria-label="Warna teks">
+          <option value="auto">Warna auto</option>
+          <option value="#ffffff">Putih</option>
+          <option value="#1b1113">Hitam</option>
+          <option value="#8a1c2c">Merah</option>
+          <option value="#e86a92">Pink</option>
+        </select>
+      </div>
+      <label class="editor-row">Saiz <input id="text-size" type="range" min="3" max="12" step="0.5" value="6"></label>
+      <p class="hint">Tekan pada gambar untuk alihkan teks.</p>
+    </div>
     <div class="row">
-      <button id="btn-retake" class="ghost">Ulang</button>
+      <button id="btn-retake" class="ghost">Ulang semua</button>
       <a id="btn-download" class="primary" download="polaroid.png">Simpan</a>
     </div>
     <button id="btn-new" class="ghost">Pilih template lain</button>

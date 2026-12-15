@@ -39,3 +39,13 @@ button,a.primary{font:inherit;border:0;border-radius:999px;padding:12px 22px;cur
 .flt[aria-pressed="true"] canvas{border-color:#e8c9bd}
 #strength-wrap{display:flex;gap:10px;align-items:center;width:100%;font-size:.85rem}
 #strength{flex:1;accent-color:#e8c9bd}
+#retake-wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:.9rem}
+#retake-list{display:flex;gap:8px;flex-wrap:wrap}
+#retake-list button{padding:8px 0;width:40px}
+.editor{width:100%;display:flex;flex-direction:column;gap:10px;background:#261a1d;border-radius:14px;padding:12px}
+.editor input[type=text],.editor input[type=date],.editor select{font:inherit;font-size:16px;background:#1b1113;color:inherit;border:1px solid #6b4d52;border-radius:10px;padding:10px;min-width:0;width:100%;color-scheme:dark}
+.editor-row{display:flex;gap:10px;align-items:center}
+.editor-row label{white-space:nowrap}
+.editor-row input[type=range]{flex:1;accent-color:#e8c9bd}
+.hint{margin:0;font-size:.8rem;opacity:.6}
+button:disabled{opacity:.5}
