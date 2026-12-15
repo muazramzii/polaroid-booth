@@ -664,13 +664,13 @@ $('text-handle').onpointerup = $('text-handle').onpointercancel = () => {
   renderResult(false);
 };
 
-// Tekan pada gambar untuk letak teks di situ.
-$('result-img').onclick = (e) => {
-  if (!textLines().length) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  textPos = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-  renderResult(false);
-};
+// Garisan hanya nampak bila teks dipilih; tekan di luar untuk preview bersih.
+// Pemegang tu kekal ada (tak nampak), jadi teks masih boleh terus diseret.
+const selectText = (on) => $('text-handle').classList.toggle('selected', on);
+document.addEventListener('pointerdown', (e) => selectText(e.target === $('text-handle')));
+for (const id of ['text-input', 'date-on', 'date-input', 'text-font', 'text-color', 'text-size']) {
+  $(id).addEventListener('input', () => selectText(true));
+}
 
 function resetEdits() {
   filterId = 'none';
