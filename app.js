@@ -1,0 +1,355 @@
+// Setiap template: gambar + senarai slot foto.
+// Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
+const TEMPLATES = [
+  {
+    id: 'lace', name: 'Lace (3 keping)', src: 'templates/lace-strip.jpg',
+    slots: [
+      [[170,97],[497,147],[468,380],[137,327]],
+      [[190,495],[512,483],[522,708],[198,718]],
+      [[165,882],[500,808],[530,1036],[195,1110]],
+    ],
+  },
+  {
+    id: 'vintage', name: 'Vintage', src: 'templates/vintage.jpg',
+    slots: [[[125,70],[615,70],[615,573],[125,573]]],
+  },
+  {
+    id: 'heart', name: 'Heart', src: 'templates/heart.jpg',
+    slots: [[[158,167],[583,167],[583,603],[158,603]]],
+  },
+  {
+    id: 'cats-a', name: 'Kucing A (4 keping)', src: 'templates/cats-right.jpg',
+    slots: [
+      [[369,0],[736,0],[736,246],[369,246]],
+      [[369,246],[736,246],[736,491],[369,491]],
+      [[369,491],[736,491],[736,737],[369,737]],
+      [[369,737],[736,737],[736,981],[369,981]],
+    ],
+  },
+  {
+    id: 'cats-b', name: 'Kucing B (4 keping)', src: 'templates/cats-left.jpg',
+    slots: [
+      [[47,0],[628,0],[628,492],[47,492]],
+      [[47,492],[628,492],[628,1008],[47,1008]],
+      [[47,1008],[628,1008],[628,1524],[47,1524]],
+      [[47,1524],[628,1524],[628,2048],[47,2048]],
+    ],
+  },
+];
+
+const $ = (id) => document.getElementById(id);
+const video = $('video');
+const canvas = $('stage-canvas');
+const ctx = canvas.getContext('2d');
+
+let tpl = null;        // template dipilih
+let tplImg = null;     // HTMLImageElement
+let shots = [];        // canvas selfie yang dah diambil
+let stream = null;
+let busy = false;
+let raf = 0;
+
+function show(name) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+  $('screen-' + name).classList.add('active');
+}
+
+// ---------- Senarai template ----------
+for (const t of TEMPLATES) {
+  const b = document.createElement('button');
+  b.className = 'tpl';
+  b.innerHTML = `<img src="${t.src}" alt=""><span>${t.name}</span>`;
+  b.onclick = () => selectTemplate(t);
+  $('template-list').appendChild(b);
+}
+
+function loadImage(src) {
+  return new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = rej;
+    i.src = src;
+  });
+}
+
+async function selectTemplate(t) {
+  tpl = t;
+  tplImg = await loadImage(t.src);
+  canvas.width = tplImg.naturalWidth;
+  canvas.height = tplImg.naturalHeight;
+  shots = [];
+  busy = false;
+  $('countdown').hidden = true;
+  $('flash').hidden = true;
+  show('camera');
+  updateInfo();
+  await startCamera();
+}
+
+function updateInfo() {
+  $('shot-info').textContent = tpl.slots.length > 1
+    ? `Gambar ${Math.min(shots.length + 1, tpl.slots.length)} / ${tpl.slots.length}` : '';
+}
+
+// ---------- Kamera ----------
+async function startCamera() {
+  $('cam-error').hidden = true;
+  setButtons(false);
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } },
+      audio: false,
+    });
+    video.srcObject = stream;
+    await video.play();
+    loop();
+  } catch (e) {
+    $('cam-error').textContent = 'Tak dapat buka kamera. Sila benarkan akses kamera dan guna HTTPS. (' + e.name + ')';
+    $('cam-error').hidden = false;
+    setButtons(true);
+  }
+}
+
+function stopCamera() {
+  cancelAnimationFrame(raf);
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+}
+
+// ---------- Lukis ----------
+// Geometri slot quad: pusat, saiz, sudut putaran.
+function slotGeom(slot) {
+  const [tl, tr, br, bl] = slot;
+  return {
+    w: (Math.hypot(tr[0]-tl[0], tr[1]-tl[1]) + Math.hypot(br[0]-bl[0], br[1]-bl[1])) / 2,
+    h: (Math.hypot(bl[0]-tl[0], bl[1]-tl[1]) + Math.hypot(br[0]-tr[0], br[1]-tr[1])) / 2,
+    cx: (tl[0]+tr[0]+br[0]+bl[0]) / 4,
+    cy: (tl[1]+tr[1]+br[1]+bl[1]) / 4,
+    ang: Math.atan2(tr[1]-tl[1], tr[0]-tl[0]),
+  };
+}
+
+function clipSlot(c, slot) {
+  const [tl, tr, br, bl] = slot;
+  c.beginPath();
+  c.moveTo(...tl); c.lineTo(...tr); c.lineTo(...br); c.lineTo(...bl); c.closePath();
+  c.clip();
+}
+
+// Slot kosong: tutup gambar asal dalam template dengan latar kosong + nombor slot.
+function drawPlaceholder(c, slot, n) {
+  const g = slotGeom(slot);
+  c.save();
+  clipSlot(c, slot);
+  c.translate(g.cx, g.cy);
+  c.rotate(g.ang);
+  c.fillStyle = '#241a1d';
+  c.fillRect(-g.w/2 - 2, -g.h/2 - 2, g.w + 4, g.h + 4);
+  c.fillStyle = 'rgba(245,236,230,.35)';
+  c.font = `600 ${Math.round(Math.min(g.w, g.h) * 0.3)}px system-ui, sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(String(n), 0, 0);
+  c.restore();
+}
+
+// Lukis sumber (video/canvas) ke dalam slot quad: cover-fit, diputar ikut sudut slot.
+function drawIntoSlot(c, slot, src, sw, sh, mirror) {
+  const g = slotGeom(slot);
+  c.save();
+  clipSlot(c, slot);
+  c.translate(g.cx, g.cy);
+  c.rotate(g.ang);
+  if (mirror) c.scale(-1, 1);
+  const scale = Math.max(g.w / sw, g.h / sh);
+  const dw = sw * scale, dh = sh * scale;
+  c.drawImage(src, -dw/2, -dh/2, dw, dh);
+  c.restore();
+}
+
+function render(c, withLive) {
+  c.drawImage(tplImg, 0, 0);
+  tpl.slots.forEach((slot, i) => {
+    if (shots[i]) {
+      drawIntoSlot(c, slot, shots[i], shots[i].width, shots[i].height, false);
+      return;
+    }
+    drawPlaceholder(c, slot, i + 1);
+    if (withLive && i === shots.length && video.videoWidth) {
+      drawIntoSlot(c, slot, video, video.videoWidth, video.videoHeight, true);
+    }
+  });
+}
+
+function loop() {
+  render(ctx, true);
+  raf = requestAnimationFrame(loop);
+}
+
+// ---------- Ambil gambar ----------
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function countdown(n) {
+  const el = $('countdown');
+  el.hidden = false;
+  for (let i = n; i > 0; i--) { el.textContent = i; await sleep(1000); }
+  el.hidden = true;
+}
+
+function snapFrame() {
+  // Simpan frame video (dicerminkan, macam selfie) ke canvas sendiri.
+  const c = document.createElement('canvas');
+  c.width = video.videoWidth; c.height = video.videoHeight;
+  const x = c.getContext('2d');
+  x.translate(c.width, 0); x.scale(-1, 1);
+  x.drawImage(video, 0, 0);
+  return c;
+}
+
+function setButtons(disabled) {
+  $('btn-snap').disabled = disabled;
+  $('btn-timer').disabled = disabled;
+  if (disabled) closeMenu();
+}
+
+function flash() {
+  const f = $('flash');
+  f.hidden = false; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+  setTimeout(() => (f.hidden = true), 400);
+}
+
+// Snap terus: satu tekan = satu gambar (isi slot seterusnya).
+async function snapNow() {
+  if (busy || !video.videoWidth) return;
+  busy = true; setButtons(true);
+  shots.push(snapFrame());
+  flash();
+  updateInfo();
+  await sleep(350);
+  busy = false;
+  if (shots.length >= tpl.slots.length) finish(); else setButtons(false);
+}
+
+// Timer: kira mundur `sec` saat sebelum setiap gambar, sampai semua slot penuh.
+async function snapTimer(sec) {
+  if (busy || !video.videoWidth) return;
+  busy = true; setButtons(true);
+  try {
+    while (shots.length < tpl.slots.length) {
+      updateInfo();
+      await countdown(sec);
+      shots.push(snapFrame());
+      flash();
+      await sleep(700);
+    }
+    finish();
+  } finally {
+    busy = false;
+    if (stream) setButtons(false);
+  }
+}
+
+// ---------- Menu timer ----------
+function closeMenu() {
+  $('timer-menu').hidden = true;
+  $('btn-timer').setAttribute('aria-expanded', 'false');
+}
+$('btn-timer').onclick = (e) => {
+  e.stopPropagation();
+  const m = $('timer-menu');
+  m.hidden = !m.hidden;
+  $('btn-timer').setAttribute('aria-expanded', String(!m.hidden));
+};
+$('timer-menu').onclick = (e) => {
+  const sec = Number(e.target.dataset.sec);
+  if (!sec) return;
+  closeMenu();
+  snapTimer(sec);
+};
+document.addEventListener('click', closeMenu);
+
+// ---------- Filter ----------
+let filterId = 'none';
+let renderJob = 0;
+let resultUrl = null;
+
+// Potong selfie ikut nisbah slot (size = piksel output), kemudian kenakan filter.
+function filtered(shot, w, h, filter, strength) {
+  const c = document.createElement('canvas');
+  c.width = Math.round(w); c.height = Math.round(h);
+  const x = c.getContext('2d', { willReadFrequently: true });
+  const scale = Math.max(c.width / shot.width, c.height / shot.height);
+  const dw = shot.width * scale, dh = shot.height * scale;
+  x.drawImage(shot, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+  if (filter.fn && strength > 0) {
+    const img = x.getImageData(0, 0, c.width, c.height);
+    applyFilter(img.data, c.width, c.height, filter, strength);
+    x.putImageData(img, 0, 0);
+  }
+  return c;
+}
+
+// Filter dikenakan pada selfie sahaja; bingkai dan kucing kekal asal.
+function renderResult() {
+  const job = ++renderJob;
+  const filter = FILTERS.find((f) => f.id === filterId);
+  const strength = Number($('strength').value) / 100;
+  const out = document.createElement('canvas');
+  out.width = tplImg.naturalWidth; out.height = tplImg.naturalHeight;
+  const o = out.getContext('2d');
+  o.drawImage(tplImg, 0, 0);
+  tpl.slots.forEach((slot, i) => {
+    const g = slotGeom(slot);
+    const f = filtered(shots[i], g.w, g.h, filter, strength);
+    drawIntoSlot(o, slot, f, f.width, f.height, false);
+  });
+  out.toBlob((blob) => {
+    if (job !== renderJob) return; // ada pilihan lebih baru
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    resultUrl = URL.createObjectURL(blob);
+    $('result-img').src = resultUrl;
+    $('btn-download').href = resultUrl;
+    $('btn-download').download = `polaroid-${tpl.id}-${filterId}-${Date.now()}.png`;
+    show('result');
+  }, 'image/png');
+}
+
+function buildFilterList() {
+  const list = $('filter-list');
+  list.replaceChildren();
+  for (const f of FILTERS) {
+    const b = document.createElement('button');
+    b.className = 'flt';
+    b.setAttribute('aria-pressed', String(f.id === filterId));
+    const label = document.createElement('span');
+    label.textContent = f.name;
+    b.append(filtered(shots[0], 128, 128, f, 1), label);
+    b.onclick = () => {
+      filterId = f.id;
+      list.querySelectorAll('.flt').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $('strength-wrap').hidden = !f.fn;
+      renderResult();
+    };
+    list.appendChild(b);
+  }
+}
+
+let strengthTimer = 0;
+$('strength').oninput = () => {
+  clearTimeout(strengthTimer);
+  strengthTimer = setTimeout(renderResult, 80);
+};
+
+function finish() {
+  stopCamera();
+  filterId = 'none';
+  $('strength').value = 100;
+  $('strength-wrap').hidden = true;
+  buildFilterList();
+  renderResult();
+}
+
+$('btn-snap').onclick = snapNow;
+$('btn-back').onclick = () => { if (busy) return; stopCamera(); show('pick'); };
+$('btn-retake').onclick = () => selectTemplate(tpl);
+$('btn-new').onclick = () => show('pick');

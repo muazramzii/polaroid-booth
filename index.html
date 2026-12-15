@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polaroid Booth</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <!-- 1. Pilih template -->
+  <section id="screen-pick" class="screen active">
+    <h1>Pilih Template</h1>
+    <p class="sub">Tekan satu untuk mula selfie</p>
+    <div id="template-list"></div>
+  </section>
+
+  <!-- 2. Kamera -->
+  <section id="screen-camera" class="screen">
+    <div class="topbar">
+      <button id="btn-back" class="ghost">← Tukar template</button>
+      <span id="shot-info"></span>
+    </div>
+    <div class="stage">
+      <canvas id="stage-canvas"></canvas>
+      <div id="countdown" hidden></div>
+      <div id="flash" hidden></div>
+    </div>
+    <p id="cam-error" class="error" hidden></p>
+    <div class="actions">
+      <button id="btn-snap" class="primary">📸 Snap</button>
+      <div class="timer-wrap">
+        <button id="btn-timer" class="primary alt" aria-haspopup="true" aria-expanded="false">⏱ Timer ▾</button>
+        <div id="timer-menu" class="menu" hidden>
+          <button data-sec="3">3 saat</button>
+          <button data-sec="5">5 saat</button>
+          <button data-sec="8">8 saat</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Hasil -->
+  <section id="screen-result" class="screen">
+    <h1>Siap!</h1>
+    <img id="result-img" alt="Hasil polaroid">
+    <div id="filter-list"></div>
+    <label id="strength-wrap">Kekuatan <input id="strength" type="range" min="0" max="100" value="100"></label>
+    <div class="row">
+      <button id="btn-retake" class="ghost">Ulang</button>
+      <a id="btn-download" class="primary" download="polaroid.png">Simpan</a>
+    </div>
+    <button id="btn-new" class="ghost">Pilih template lain</button>
+  </section>
+</main>
+<video id="video" playsinline muted hidden></video>
+<script src="filters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
