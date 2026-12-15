@@ -83,6 +83,61 @@ const TEMPLATES = [
       [[94,944],[342,944],[342,1130],[94,1130]],
     ],
   },
+  {
+    id: 'collage', name: 'Kolaj (4 keping)', src: 'templates/collage.jpg',
+    over: [[250,336,17,136]], // tepi bingkai yang bertindih di atas slot: [x,y,lebar,tinggi]
+    slots: [
+      [[251,111],[604,111],[604,471],[251,471]],
+      [[21,354],[249,354],[249,586],[21,586]],
+      [[438,533],[665,533],[665,765],[438,765]],
+      [[91,661],[420,661],[420,997],[91,997]],
+    ],
+  },
+  {
+    id: 'postcard', name: 'Poskad (2 keping)', src: 'templates/postcard.jpg',
+    slots: [
+      [[275,325],[736,268],[736,620],[317,669]],
+      [[126,702],[617,771],[569,1119],[77,1050]],
+    ],
+  },
+  {
+    id: 'stickers', name: 'Stiker (6 keping)', src: 'templates/stickers.jpg',
+    slots: [
+      [[41,45],[336,48],[333,351],[37,348]],
+      [[389,47],[686,47],[686,352],[389,352]],
+      [[35,467],[336,471],[332,780],[30,777]],
+      [[394,491],[683,491],[682,789],[392,788]],
+      [[30,896],[328,900],[325,1206],[25,1202]],
+      [[386,901],[691,901],[691,1214],[386,1214]],
+    ],
+  },
+  {
+    id: 'strip-clean', name: 'Strip Minimal (4 keping)', src: 'templates/strip-clean.jpg',
+    slots: [
+      [[244,122],[468,122],[468,329],[244,329]],
+      [[244,356],[468,356],[468,563],[244,563]],
+      [[244,589],[468,589],[468,797],[244,797]],
+      [[244,823],[468,823],[468,1030],[244,1030]],
+    ],
+  },
+  {
+    id: 'snoopy-film', name: 'Snoopy Filem (5 keping)', src: 'templates/snoopy-film.jpg',
+    slots: [
+      [[256,337],[433,337],[433,483],[256,483]],
+      [[256,497],[433,497],[433,645],[256,645]],
+      [[256,661],[433,661],[433,807],[256,807]],
+      [[256,821],[433,821],[433,972],[256,972]],
+      [[256,987],[433,987],[433,1137],[256,1137]],
+    ],
+  },
+  {
+    id: 'star', name: 'Bintang Merah (3 keping)', src: 'templates/star.jpg',
+    slots: [
+      [[167,97],[511,100],[509,367],[164,364]],
+      [[164,388],[509,390],[506,657],[162,654]],
+      [[162,680],[506,682],[504,949],[160,946]],
+    ],
+  },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -215,6 +270,11 @@ function drawIntoSlot(c, slot, src, sw, sh, mirror) {
   c.restore();
 }
 
+// Lukis semula bahagian template yang patut berada di atas selfie.
+function drawOver(c) {
+  for (const [x, y, w, h] of tpl.over || []) c.drawImage(tplImg, x, y, w, h, x, y, w, h);
+}
+
 function render(c, withLive) {
   c.drawImage(tplImg, 0, 0);
   tpl.slots.forEach((slot, i) => {
@@ -227,6 +287,7 @@ function render(c, withLive) {
       drawIntoSlot(c, slot, video, video.videoWidth, video.videoHeight, true);
     }
   });
+  drawOver(c);
 }
 
 function loop() {
@@ -351,6 +412,7 @@ function renderResult() {
     const f = filtered(shots[i], g.w, g.h, filter, strength);
     drawIntoSlot(o, slot, f, f.width, f.height, false);
   });
+  drawOver(o);
   out.toBlob((blob) => {
     if (job !== renderJob) return; // ada pilihan lebih baru
     if (resultUrl) URL.revokeObjectURL(resultUrl);
