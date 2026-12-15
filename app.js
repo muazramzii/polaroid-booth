@@ -275,6 +275,16 @@ function drawOver(c) {
   for (const [x, y, w, h] of tpl.over || []) c.drawImage(tplImg, x, y, w, h, x, y, w, h);
 }
 
+// iPhone/Safari tersasar bila <video> dilukis terus dengan clip/pusing/cermin,
+// jadi salin frame ke canvas biasa dulu dan guna canvas tu selepas itu.
+const frameBuf = document.createElement('canvas');
+function grabFrame() {
+  const w = video.videoWidth, h = video.videoHeight;
+  if (frameBuf.width !== w || frameBuf.height !== h) { frameBuf.width = w; frameBuf.height = h; }
+  frameBuf.getContext('2d').drawImage(video, 0, 0, w, h);
+  return frameBuf;
+}
+
 function render(c, withLive) {
   c.drawImage(tplImg, 0, 0);
   tpl.slots.forEach((slot, i) => {
@@ -284,7 +294,8 @@ function render(c, withLive) {
     }
     drawPlaceholder(c, slot, i + 1);
     if (withLive && i === shots.length && video.videoWidth) {
-      drawIntoSlot(c, slot, video, video.videoWidth, video.videoHeight, true);
+      const f = grabFrame();
+      drawIntoSlot(c, slot, f, f.width, f.height, true);
     }
   });
   drawOver(c);
@@ -308,10 +319,11 @@ async function countdown(n) {
 function snapFrame() {
   // Simpan frame video (dicerminkan, macam selfie) ke canvas sendiri.
   const c = document.createElement('canvas');
-  c.width = video.videoWidth; c.height = video.videoHeight;
+  const f = grabFrame();
+  c.width = f.width; c.height = f.height;
   const x = c.getContext('2d');
   x.translate(c.width, 0); x.scale(-1, 1);
-  x.drawImage(video, 0, 0);
+  x.drawImage(f, 0, 0);
   return c;
 }
 
