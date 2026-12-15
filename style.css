@@ -49,3 +49,6 @@ button,a.primary{font:inherit;border:0;border-radius:999px;padding:12px 22px;cur
 .editor-row input[type=range]{flex:1;accent-color:#e8c9bd}
 .hint{margin:0;font-size:.8rem;opacity:.6}
 button:disabled{opacity:.5}
+.preview{position:relative;display:inline-block;max-width:100%;line-height:0}
+#drag-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;pointer-events:none}
+#text-handle{position:absolute;border:2px dashed #fff;outline:2px dashed #1b1113;border-radius:6px;cursor:move;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;min-width:44px;min-height:32px}

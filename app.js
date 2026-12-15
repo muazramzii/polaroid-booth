@@ -527,7 +527,7 @@ function textLines() {
 
 function drawText(c) {
   const lines = textLines();
-  if (!lines.length) return;
+  if (!lines.length) return null;
   const W = c.canvas.width, H = c.canvas.height;
   let size = W * Number($('text-size').value) / 100;
   const font = (s) => FONTS[$('text-font').value].replace('SIZE', Math.round(s));
@@ -564,6 +564,18 @@ function drawText(c) {
     y += s * 1.25;
   }
   c.restore();
+  // kotak teks sebagai pecahan saiz gambar, untuk pemegang seret
+  return { x: (x - width / 2) / W, y: top / H, w: width / W, h: height / H };
+}
+
+function placeHandle(box) {
+  const el = $('text-handle');
+  el.hidden = !box;
+  if (!box) return;
+  el.style.left = box.x * 100 + '%';
+  el.style.top = box.y * 100 + '%';
+  el.style.width = box.w * 100 + '%';
+  el.style.height = box.h * 100 + '%';
 }
 
 function renderResult(recompose = true) {
@@ -573,12 +585,14 @@ function renderResult(recompose = true) {
   out.width = base.width; out.height = base.height;
   const o = out.getContext('2d', { willReadFrequently: true });
   o.drawImage(base, 0, 0);
-  drawText(o);
+  const box = drawText(o);
   out.toBlob((blob) => {
     if (job !== renderJob) return; // ada pilihan lebih baru
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     resultUrl = URL.createObjectURL(blob);
+    $('result-img').onload = () => { if (!drag) $('drag-canvas').hidden = true; };
     $('result-img').src = resultUrl;
+    placeHandle(box);
     $('btn-download').href = resultUrl;
     $('btn-download').download = `polaroid-${tpl.id}-${filterId}-${Date.now()}.png`;
     show('result');
@@ -615,6 +629,41 @@ for (const id of ['text-input', 'date-on', 'date-input', 'text-font', 'text-colo
   $(id).addEventListener('input', () => scheduleRender(false));
 }
 
+// Seret teks: lukis terus pada canvas sementara supaya licin, encode PNG bila dilepaskan.
+let drag = null; // beza antara jari dan pusat teks (pecahan)
+function drawDrag() {
+  const c = $('drag-canvas');
+  if (c.width !== base.width || c.height !== base.height) { c.width = base.width; c.height = base.height; }
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(base, 0, 0);
+  placeHandle(drawText(x));
+  c.hidden = false;
+}
+const pointerPos = (e) => {
+  const r = $('result-img').getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+};
+$('text-handle').onpointerdown = (e) => {
+  e.preventDefault();
+  e.currentTarget.setPointerCapture(e.pointerId);
+  const p = pointerPos(e), h = e.currentTarget;
+  const cx = (h.offsetLeft + h.offsetWidth / 2) / $('result-img').clientWidth;
+  const cy = (h.offsetTop + h.offsetHeight / 2) / $('result-img').clientHeight;
+  drag = { dx: cx - p.x, dy: cy - p.y };
+};
+$('text-handle').onpointermove = (e) => {
+  if (!drag) return;
+  const p = pointerPos(e);
+  const clamp = (v) => Math.min(Math.max(v, 0), 1);
+  textPos = { x: clamp(p.x + drag.dx), y: clamp(p.y + drag.dy) };
+  drawDrag();
+};
+$('text-handle').onpointerup = $('text-handle').onpointercancel = () => {
+  if (!drag) return;
+  drag = null;
+  renderResult(false);
+};
+
 // Tekan pada gambar untuk letak teks di situ.
 $('result-img').onclick = (e) => {
   if (!textLines().length) return;
@@ -627,6 +676,9 @@ function resetEdits() {
   filterId = 'none';
   textPos = null;
   base = null;
+  drag = null;
+  $('text-handle').hidden = true;
+  $('drag-canvas').hidden = true;
   $('strength').value = 100;
   $('strength-wrap').hidden = true;
   $('text-input').value = '';
