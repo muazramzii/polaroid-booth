@@ -39,3 +39,6 @@ h1{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.055em}
 }
 .brand-name{font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:700;line-height:.95;letter-spacing:-.035em;color:#a85a24}
 @media(max-width:560px){.brand-name{font-size:16px}}
+.brand-name{display:flex;flex-direction:column;gap:1px}
+.brand-first{color:#1766ae}
+.brand-second{color:#c94e17}
