@@ -107,3 +107,4 @@ body.editing.short-editor #screen-result{height:auto;min-height:var(--editor-vh,
 body.editing.short-editor .preview-dock{flex:0 0 142px;min-height:142px}
 body.editing.short-editor #result-img,body.editing.short-editor #screen-result.panel-open #result-img{max-height:126px}
 body.editing.short-editor .download-bar{position:sticky;bottom:0;z-index:6}
+body.editing,body.editing main,#screen-result,#screen-result .preview-dock,#screen-result .tool-bar,#screen-result .edit-panel-shell,#screen-result .download-bar{background:#fff}
