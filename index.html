@@ -1,97 +1,38 @@
 <!doctype html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Polaroid Booth</title>
+<meta name="theme-color" content="#f5f2ea">
+<title>Polaroid Booth — Make a memory</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="site-header"><a class="brand" href="/" aria-label="Polaroid Booth home"><span class="brand-mark">PB<span class="mark-dot">.</span></span><span>POLAROID<br>BOOTH</span></a><span class="header-note">A little moment, made yours.</span></header>
 <main>
-  <!-- 1. Pilih template -->
   <section id="screen-pick" class="screen active">
-    <h1>Pilih Template</h1>
-    <p class="sub">Tekan satu untuk mula selfie</p>
+    <div class="intro"><div class="eyebrow"><span class="eyebrow-line"></span> THE PHOTO BOOTH</div><h1>Pick your frame<span class="period">.</span></h1><p>Choose a look, take your photos, and make it yours.</p></div>
+    <div class="section-heading"><span>THE COLLECTION</span><span id="template-count"></span></div>
     <div id="template-list"></div>
   </section>
-
-  <!-- 2. Kamera -->
-  <section id="screen-camera" class="screen">
-    <div class="topbar">
-      <button id="btn-back" class="ghost">← Tukar template</button>
-      <span id="shot-info"></span>
-    </div>
-    <div class="stage">
-      <canvas id="stage-canvas"></canvas>
-      <div id="countdown" hidden></div>
-      <div id="flash" hidden></div>
-    </div>
+  <section id="screen-camera" class="screen compact">
+    <div class="topbar"><button id="btn-back" class="text-button">← Back to frames</button><span id="shot-info" class="step-pill"></span></div>
+    <div class="page-heading"><div class="eyebrow">IN THE MOMENT</div><h1>Take your shot<span class="period">.</span></h1></div>
+    <div class="stage"><canvas id="stage-canvas"></canvas><div id="countdown" hidden></div><div id="flash" hidden></div></div>
     <p id="cam-error" class="error" hidden></p>
-    <div class="actions">
-      <button id="btn-gallery" class="ghost">🖼 Galeri</button>
-      <button id="btn-flip" class="ghost" hidden>🔄 Tukar kamera</button>
-      <input id="file-input" type="file" accept="image/*" multiple hidden>
-    </div>
-    <div class="actions">
-      <button id="btn-snap" class="primary">📸 Snap</button>
-      <div class="timer-wrap">
-        <button id="btn-timer" class="primary alt" aria-haspopup="true" aria-expanded="false">⏱ Timer ▾</button>
-        <div id="timer-menu" class="menu" hidden>
-          <button data-sec="3">3 saat</button>
-          <button data-sec="5">5 saat</button>
-          <button data-sec="8">8 saat</button>
-        </div>
-      </div>
-    </div>
+    <div class="camera-controls"><div class="actions secondary-actions"><button id="btn-gallery" class="secondary">Upload photos</button><button id="btn-flip" class="secondary" hidden>Switch camera</button><input id="file-input" type="file" accept="image/*" multiple hidden></div><div class="actions main-actions"><button id="btn-snap" class="primary">Take photo <span aria-hidden="true">↗</span></button><div class="timer-wrap"><button id="btn-timer" class="secondary" aria-haspopup="true" aria-expanded="false">Timer <span aria-hidden="true">⌄</span></button><div id="timer-menu" class="menu" hidden><button data-sec="3">3 seconds</button><button data-sec="5">5 seconds</button><button data-sec="8">8 seconds</button></div></div></div></div>
   </section>
-
-  <!-- 3. Hasil -->
-  <section id="screen-result" class="screen">
-    <h1>Siap!</h1>
-    <div class="preview">
-      <img id="result-img" alt="Hasil polaroid">
-      <canvas id="drag-canvas" hidden></canvas>
-      <div id="text-handle" aria-label="Seret untuk alihkan teks" hidden></div>
-    </div>
-    <div class="editor">
-      <strong>✏️ Teks &amp; Tarikh</strong>
-      <input id="text-input" type="text" maxlength="40" placeholder="Tulis teks, cth: Aina &amp; Hafiz">
-      <div class="editor-row">
-        <label><input id="date-on" type="checkbox"> Tarikh</label>
-        <input id="date-input" type="date">
-      </div>
-      <div class="editor-row">
-        <select id="text-font" aria-label="Gaya tulisan">
-          <option value="plain">Biasa</option>
-          <option value="hand">Tulisan tangan</option>
-          <option value="classic">Klasik</option>
-        </select>
-        <select id="text-color" aria-label="Warna teks">
-          <option value="auto">Warna auto</option>
-          <option value="#ffffff">Putih</option>
-          <option value="#1b1113">Hitam</option>
-          <option value="#8a1c2c">Merah</option>
-          <option value="#e86a92">Pink</option>
-        </select>
-      </div>
-      <label class="editor-row">Saiz <input id="text-size" type="range" min="3" max="12" step="0.5" value="6"></label>
-      <p class="hint">Seret teks pada gambar untuk alihkan. Tekan di luar untuk preview.</p>
-    </div>
-    <div id="filter-list"></div>
-    <label id="strength-wrap">Kekuatan <input id="strength" type="range" min="0" max="100" value="100"></label>
-    <div id="retake-wrap">
-      <span>Ulang gambar:</span>
-      <div id="retake-list"></div>
-    </div>
-    <div class="row">
-      <button id="btn-retake" class="ghost">Ulang semua</button>
-      <a id="btn-download" class="primary" download="polaroid.png">Simpan</a>
-    </div>
-    <button id="btn-new" class="ghost">Pilih template lain</button>
+  <section id="screen-result" class="screen compact">
+    <div class="page-heading"><div class="eyebrow">THE FINAL TOUCH</div><h1>Make it yours<span class="period">.</span></h1><p>Adjust the details, then save your photo.</p></div>
+    <div class="preview"><img id="result-img" alt="Your finished photo"><canvas id="drag-canvas" hidden></canvas><div id="text-handle" aria-label="Drag to move text" hidden></div></div>
+    <div class="editor"><div class="editor-title"><span class="editor-number">01</span><strong>Text & date</strong></div><input id="text-input" type="text" maxlength="40" placeholder="Add a name or a note"><div class="editor-row"><label class="check-label"><input id="date-on" type="checkbox"> Add date</label><input id="date-input" type="date" aria-label="Date"></div><div class="editor-row"><select id="text-font" aria-label="Text style"><option value="plain">Simple</option><option value="hand">Handwritten</option><option value="classic">Classic</option></select><select id="text-color" aria-label="Text color"><option value="auto">Auto color</option><option value="#ffffff">White</option><option value="#1b1113">Black</option><option value="#8a1c2c">Red</option><option value="#e86a92">Pink</option></select></div><label class="range-label">Text size <input id="text-size" type="range" min="3" max="12" step="0.5" value="6"></label><p class="hint">Drag text to move it. Tap outside to preview without the outline.</p></div>
+    <div class="tool-section"><div class="editor-title"><span class="editor-number">02</span><strong>Filter</strong></div><div id="filter-list"></div><label id="strength-wrap" class="range-label">Intensity <input id="strength" type="range" min="0" max="100" value="100"></label></div>
+    <div id="retake-wrap" class="tool-section"><div class="editor-title"><span class="editor-number">03</span><strong>Retake a photo</strong></div><div id="retake-list"></div></div>
+    <div class="result-actions"><a id="btn-download" class="primary" download="polaroid.png">Download photo <span aria-hidden="true">↗</span></a><button id="btn-retake" class="secondary">Start over</button><button id="btn-new" class="text-button">Choose another frame →</button></div>
   </section>
 </main>
+<footer>MADE FOR THE MOMENTS YOU KEEP.</footer>
 <video id="video" playsinline muted hidden></video>
-<script src="filters.js"></script>
-<script src="app.js"></script>
+<script src="filters.js"></script><script src="app.js"></script>
 </body>
 </html>

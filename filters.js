@@ -8,7 +8,7 @@ function tone(r, g, b, s, k, add) {
 }
 
 const FILTERS = [
-  { id: 'none', name: 'Asal' },
+  { id: 'none', name: 'Original' },
   { id: 'vintage', name: 'Vintage', grain: 22, vignette: 0.45,
     fn: (r, g, b) => { const [x, y, z] = tone(r, g, b, 0.7, 0.88, 10); return [x + 18, y + 6, z - 18]; } },
   { id: 'film', name: 'Film', grain: 16, vignette: 0.25,

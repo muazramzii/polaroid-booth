@@ -2,7 +2,7 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
-    id: 'meme', name: 'Meme (4 keping)', src: 'templates/meme.jpg',
+    id: 'meme', name: 'Meme (4 photos)', src: 'templates/meme.jpg',
     slots: [
       [[6,39],[350,39],[350,301],[6,301]],
       [[6,319],[350,319],[350,581],[6,581]],
@@ -11,7 +11,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'hama', name: 'Hama Film (4 keping)', src: 'templates/hama.jpg',
+    id: 'hama', name: 'Hama Film (4 photos)', src: 'templates/hama.jpg',
     slots: [
       [[19,187],[352,187],[352,425],[19,425]],
       [[19,432],[352,432],[352,669],[19,669]],
@@ -20,7 +20,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'minions', name: 'Minions (4 keping)', src: 'templates/minions.jpg',
+    id: 'minions', name: 'Minions (4 photos)', src: 'templates/minions.jpg',
     slots: [
       [[39,11],[368,11],[368,280],[39,280]],
       [[39,280],[368,280],[368,548],[39,548]],
@@ -29,7 +29,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'cat-film', name: 'Filem Kucing (4 keping)', src: 'templates/cat-film.jpg',
+    id: 'cat-film', name: 'Cat Film (4 photos)', src: 'templates/cat-film.jpg',
     slots: [
       [[31,179],[337,179],[337,402],[31,402]],
       [[31,413],[337,413],[337,636],[31,636]],
@@ -38,7 +38,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'monkey', name: 'Monyet (4 keping)', src: 'templates/monkey.jpg',
+    id: 'monkey', name: 'Monkey (4 photos)', src: 'templates/monkey.jpg',
     slots: [
       [[0,0],[368,0],[368,327],[0,327]],
       [[0,327],[368,327],[368,654],[0,654]],
@@ -47,7 +47,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'zootopia', name: 'Zootopia (4 keping)', src: 'templates/zootopia.jpg',
+    id: 'zootopia', name: 'Zootopia (4 photos)', src: 'templates/zootopia.jpg',
     slots: [
       [[8,19],[362,19],[362,251],[8,251]],
       [[8,257],[362,257],[362,489],[8,489]],
@@ -56,7 +56,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'lace', name: 'Lace (3 keping)', src: 'templates/lace-strip.jpg',
+    id: 'lace', name: 'Lace (3 photos)', src: 'templates/lace-strip.jpg',
     slots: [
       [[170,97],[497,147],[468,380],[137,327]],
       [[190,495],[512,483],[522,708],[198,718]],
@@ -72,7 +72,7 @@ const TEMPLATES = [
     slots: [[[158,167],[583,167],[583,603],[158,603]]],
   },
   {
-    id: 'cats-a', name: 'Kucing A (4 keping)', src: 'templates/cats-right.jpg',
+    id: 'cats-a', name: 'Cats A (4 photos)', src: 'templates/cats-right.jpg',
     slots: [
       [[369,0],[736,0],[736,246],[369,246]],
       [[369,246],[736,246],[736,491],[369,491]],
@@ -81,7 +81,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'cats-b', name: 'Kucing B (4 keping)', src: 'templates/cats-left.jpg',
+    id: 'cats-b', name: 'Cats B (4 photos)', src: 'templates/cats-left.jpg',
     slots: [
       [[47,0],[628,0],[628,492],[47,492]],
       [[47,492],[628,492],[628,1008],[47,1008]],
@@ -90,14 +90,14 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'snoopy', name: 'Snoopy (2 keping)', src: 'templates/snoopy.jpg',
+    id: 'snoopy', name: 'Snoopy (2 photos)', src: 'templates/snoopy.jpg',
     slots: [
       [[258,196],[606,218],[583,567],[236,544]],
       [[40,660],[398,631],[428,990],[69,1019]],
     ],
   },
   {
-    id: 'strip-bw', name: 'Strip Klasik (4 keping)', src: 'templates/strip-bw.jpg',
+    id: 'strip-bw', name: 'Classic Strip (4 photos)', src: 'templates/strip-bw.jpg',
     slots: [
       [[168,61],[569,61],[569,328],[168,328]],
       [[168,367],[569,367],[569,634],[168,634]],
@@ -106,7 +106,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'strip-white', name: 'Strip Putih (3 keping)', src: 'templates/strip-white.jpg',
+    id: 'strip-white', name: 'White Strip (3 photos)', src: 'templates/strip-white.jpg',
     slots: [
       [[48,28],[614,28],[614,315],[48,315]],
       [[48,338],[614,338],[614,626],[48,626]],
@@ -114,14 +114,14 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'camera', name: 'Kamera (2 keping)', src: 'templates/camera.jpg',
+    id: 'camera', name: 'Camera (2 photos)', src: 'templates/camera.jpg',
     slots: [
       [[244,490],[453,490],[453,716],[244,716]],
       [[243,734],[453,734],[453,959],[243,959]],
     ],
   },
   {
-    id: 'vinyl', name: 'Vinyl (3 keping)', src: 'templates/vinyl.jpg',
+    id: 'vinyl', name: 'Vinyl (3 photos)', src: 'templates/vinyl.jpg',
     slots: [
       [[179,93],[421,36],[483,286],[237,345]],
       [[413,355],[639,434],[559,667],[331,590]],
@@ -129,7 +129,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'film', name: 'Filem (4 keping)', src: 'templates/film.jpg',
+    id: 'film', name: 'Film (4 photos)', src: 'templates/film.jpg',
     slots: [
       [[94,320],[342,320],[342,505],[94,505]],
       [[94,527],[342,527],[342,713],[94,713]],
@@ -138,7 +138,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'collage', name: 'Kolaj (4 keping)', src: 'templates/collage.jpg',
+    id: 'collage', name: 'Collage (4 photos)', src: 'templates/collage.jpg',
     over: [[250,336,17,136]], // tepi bingkai yang bertindih di atas slot: [x,y,lebar,tinggi]
     slots: [
       [[251,111],[604,111],[604,471],[251,471]],
@@ -148,14 +148,14 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'postcard', name: 'Poskad (2 keping)', src: 'templates/postcard.jpg',
+    id: 'postcard', name: 'Postcard (2 photos)', src: 'templates/postcard.jpg',
     slots: [
       [[275,325],[736,268],[736,620],[317,669]],
       [[126,702],[617,771],[569,1119],[77,1050]],
     ],
   },
   {
-    id: 'stickers', name: 'Stiker (6 keping)', src: 'templates/stickers.jpg',
+    id: 'stickers', name: 'Stickers (6 photos)', src: 'templates/stickers.jpg',
     slots: [
       [[41,45],[336,48],[333,351],[37,348]],
       [[389,47],[686,47],[686,352],[389,352]],
@@ -166,7 +166,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'strip-clean', name: 'Strip Minimal (4 keping)', src: 'templates/strip-clean.jpg',
+    id: 'strip-clean', name: 'Minimal Strip (4 photos)', src: 'templates/strip-clean.jpg',
     slots: [
       [[244,122],[468,122],[468,329],[244,329]],
       [[244,356],[468,356],[468,563],[244,563]],
@@ -175,7 +175,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'snoopy-film', name: 'Snoopy Filem (5 keping)', src: 'templates/snoopy-film.jpg',
+    id: 'snoopy-film', name: 'Snoopy Film (5 photos)', src: 'templates/snoopy-film.jpg',
     slots: [
       [[256,337],[433,337],[433,483],[256,483]],
       [[256,497],[433,497],[433,645],[256,645]],
@@ -185,7 +185,7 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'star', name: 'Bintang Merah (3 keping)', src: 'templates/star.jpg',
+    id: 'star', name: 'Red Star (3 photos)', src: 'templates/star.jpg',
     slots: [
       [[167,97],[511,100],[509,367],[164,364]],
       [[164,388],[509,390],[506,657],[162,654]],
@@ -222,6 +222,7 @@ for (const t of TEMPLATES) {
   b.onclick = () => selectTemplate(t);
   $('template-list').appendChild(b);
 }
+$('template-count').textContent = `${TEMPLATES.length} FRAMES`;
 
 function loadImage(src) {
   return new Promise((res, rej) => {
@@ -250,7 +251,7 @@ function openCamera() {
   busy = false;
   $('countdown').hidden = true;
   $('flash').hidden = true;
-  $('btn-back').textContent = retake ? '← Kembali ke hasil' : '← Tukar template';
+  $('btn-back').textContent = retake ? '← Back to result' : '← Back to frames';
   show('camera');
   updateInfo();
   render(ctx, false);
@@ -259,10 +260,10 @@ function openCamera() {
 
 function updateInfo() {
   $('shot-info').textContent = tpl.slots.length > 1 && nextSlot() >= 0
-    ? `Gambar ${nextSlot() + 1} / ${tpl.slots.length}` : '';
+    ? `Photo ${nextSlot() + 1} of ${tpl.slots.length}` : '';
 }
 
-// ---------- Kamera ----------
+// ---------- Camera ----------
 async function startCamera() {
   stopCamera();
   const session = camSession;
@@ -284,7 +285,7 @@ async function startCamera() {
     $('btn-flip').hidden = cams.length < 2;
   } catch (e) {
     if (session !== camSession) return;
-    $('cam-error').textContent = 'Tak dapat buka kamera. Benarkan akses kamera, atau pilih gambar dari Galeri. (' + e.name + ')';
+    $('cam-error').textContent = 'Could not open the camera. Allow camera access or upload a photo. (' + e.name + ')';
     $('cam-error').hidden = false;
     $('btn-snap').disabled = $('btn-timer').disabled = true;
   }
@@ -298,7 +299,7 @@ function stopCamera() {
   video.srcObject = null;
 }
 
-// Kamera depan dicerminkan macam selfie; kamera belakang tidak.
+// Camera depan dicerminkan macam selfie; kamera belakang tidak.
 function isMirrored() {
   const setting = stream?.getVideoTracks()[0]?.getSettings().facingMode;
   return (setting || facing) !== 'environment';
@@ -485,7 +486,7 @@ async function addFromGallery(files) {
       if (session !== camSession) return;
       shots[nextSlot()] = shot;
     } catch {
-      $('cam-error').textContent = 'Gambar itu tak dapat dibuka. Cuba gambar JPG atau PNG.';
+      $('cam-error').textContent = 'Could not open that image. Try a JPG or PNG.';
       $('cam-error').hidden = false;
     }
   }
@@ -751,7 +752,7 @@ function buildRetakeList() {
     const b = document.createElement('button');
     b.className = 'ghost';
     b.textContent = i + 1;
-    b.setAttribute('aria-label', `Ulang gambar ${i + 1}`);
+    b.setAttribute('aria-label', `Retake photo ${i + 1}`);
     b.onclick = () => {
       retake = { i, shot: shots[i] };
       shots[i] = null;
