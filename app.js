@@ -573,7 +573,7 @@ function textLines() {
   if ($('date-on').checked && d) {
     const [y, m, day] = d.split('-').map(Number);
     lines.push({
-      text: new Date(y, m - 1, day).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }),
+      text: new Date(y, m - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
       scale: text ? 0.65 : 1,
     });
   }

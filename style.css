@@ -20,3 +20,20 @@ h1{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.055em}
 .site-header{height:82px}
 .brand-logo{width:64px;height:64px}
 @media(max-width:560px){.site-header{height:70px}.brand-logo{width:56px;height:56px}}
+@media(max-width:560px){
+  #screen-result .page-heading{margin-bottom:12px}
+  #screen-result .page-heading h1{font-size:38px;margin:10px 0 6px}
+  #screen-result .page-heading p{font-size:13px}
+  .preview-dock{position:sticky;top:0;z-index:5;display:flex;justify-content:center;align-items:center;background:#fff;padding:8px 0 10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+  .preview-dock .preview{margin:0}
+  #result-img{max-height:min(27vh,210px)}
+  .editor,.tool-section{padding:13px 0 16px;gap:9px}
+  .editor-title{font-size:18px;gap:10px}
+  .editor input[type=text],.editor input[type=date],.editor select{padding:9px 11px}
+  .editor-row{gap:8px}
+  .hint{font-size:11px}
+  .flt canvas{width:52px;height:52px}
+  .flt{font-size:11px}
+  #retake-list button{width:38px;height:38px}
+  .result-actions{padding-top:16px;gap:8px}
+}
