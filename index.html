@@ -24,12 +24,166 @@
     <div class="camera-controls"><div class="actions secondary-actions"><button id="btn-gallery" class="secondary">Upload photos</button><button id="btn-flip" class="secondary" hidden>Switch camera</button><input id="file-input" type="file" accept="image/*" multiple hidden></div><div class="actions main-actions"><button id="btn-snap" class="primary">Take photo <span aria-hidden="true">↗</span></button><div class="timer-wrap"><button id="btn-timer" class="secondary" aria-haspopup="true" aria-expanded="false">Timer <span aria-hidden="true">⌄</span></button><div id="timer-menu" class="menu" hidden><button data-sec="3">3 seconds</button><button data-sec="5">5 seconds</button><button data-sec="8">8 seconds</button></div></div></div></div>
   </section>
   <section id="screen-result" class="screen compact">
-    <div class="page-heading"><div class="eyebrow">THE FINAL TOUCH</div><h1>Make it yours<span class="period">.</span></h1><p>Adjust the details, then save your photo.</p></div>
+    <div class="edit-header">
+      <button id="btn-result-back" class="icon-button" type="button" aria-label="Back to frames"><svg aria-hidden="true"
+  class="lucide lucide-arrow-left"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" />
+</svg>
+</button>
+      <h1>Edit Photo</h1>
+      <button id="btn-reset-open" class="icon-button" type="button" aria-label="Start over"><svg aria-hidden="true"
+  class="lucide lucide-rotate-ccw"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</svg>
+</button>
+    </div>
     <div class="preview-dock"><div class="preview"><img id="result-img" alt="Your finished photo"><canvas id="drag-canvas" hidden></canvas><div id="text-handle" aria-label="Drag to move text" hidden></div></div></div>
-    <div class="editor"><div class="editor-title"><span class="editor-number">01</span><strong>Text & date</strong></div><input id="text-input" type="text" maxlength="40" placeholder="Add a name or a note"><div class="editor-row"><label class="check-label"><input id="date-on" type="checkbox"> Add date</label><input id="date-input" type="date" aria-label="Date"></div><div class="editor-row"><select id="text-font" aria-label="Text style"><option value="plain">Simple</option><option value="hand">Handwritten</option><option value="classic">Classic</option></select><select id="text-color" aria-label="Text color"><option value="auto">Auto color</option><option value="#ffffff">White</option><option value="#1b1113">Black</option><option value="#8a1c2c">Red</option><option value="#e86a92">Pink</option></select></div><label class="range-label">Text size <input id="text-size" type="range" min="3" max="12" step="0.5" value="6"></label><p class="hint">Drag text to move it. Tap outside to preview without the outline.</p></div>
-    <div class="tool-section"><div class="editor-title"><span class="editor-number">02</span><strong>Filter</strong></div><div id="filter-list"></div><label id="strength-wrap" class="range-label">Intensity <input id="strength" type="range" min="0" max="100" value="100"></label></div>
-    <div id="retake-wrap" class="tool-section"><div class="editor-title"><span class="editor-number">03</span><strong>Retake a photo</strong></div><div id="retake-list"></div></div>
-    <div class="result-actions"><a id="btn-download" class="primary" download="polaroid.png">Download photo <span aria-hidden="true">↗</span></a><button id="btn-retake" class="secondary">Start over</button><button id="btn-new" class="text-button">Choose another frame →</button></div>
+    <nav class="tool-bar" aria-label="Photo editing tools"><button class="tool-button" type="button" data-tool="text" aria-controls="panel-text" aria-expanded="false"><svg aria-hidden="true"
+  class="lucide lucide-type"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 4v16" />
+  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+  <path d="M9 20h6" />
+</svg>
+<span>Text</span></button><button class="tool-button" type="button" data-tool="date" aria-controls="panel-date" aria-expanded="false"><svg aria-hidden="true"
+  class="lucide lucide-calendar-days"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M8 13h.01" />
+  <path d="M12 13h.01" />
+  <path d="M16 13h.01" />
+  <path d="M8 17h.01" />
+  <path d="M12 17h.01" />
+  <path d="M16 17h.01" />
+</svg>
+<span>Date</span></button><button class="tool-button" type="button" data-tool="filter" aria-controls="panel-filter" aria-expanded="false"><svg aria-hidden="true"
+  class="lucide lucide-sliders-horizontal"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />
+</svg>
+<span>Filter</span></button><button class="tool-button" type="button" data-tool="retake" aria-controls="panel-retake" aria-expanded="false"><svg aria-hidden="true"
+  class="lucide lucide-camera"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" />
+  <circle cx="12" cy="13" r="3" />
+</svg>
+<span>Retake</span></button><button class="tool-button" type="button" data-tool="frame" aria-controls="panel-frame" aria-expanded="false"><svg aria-hidden="true"
+  class="lucide lucide-layout-template"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="7" x="3" y="3" rx="1" />
+  <rect width="9" height="7" x="3" y="14" rx="1" />
+  <rect width="5" height="7" x="16" y="14" rx="1" />
+</svg>
+<span>Frame</span></button></nav>
+    <div id="edit-panel-shell" class="edit-panel-shell" aria-live="polite">
+      <div id="panel-text" class="edit-panel" hidden>
+        <input id="text-input" type="text" maxlength="40" placeholder="Add a name or note" aria-label="Photo text">
+        <div class="panel-row"><select id="text-font" aria-label="Text style"><option value="plain">Simple</option><option value="hand">Handwritten</option><option value="classic">Classic</option></select><select id="text-color" aria-label="Text color"><option value="auto">Auto color</option><option value="#ffffff">White</option><option value="#1b1113">Black</option><option value="#8a1c2c">Red</option><option value="#e86a92">Pink</option></select></div>
+        <label class="panel-range">Size <input id="text-size" type="range" min="3" max="12" step="0.5" value="6"></label>
+        <p class="panel-hint">Drag text on the photo to move it.</p>
+      </div>
+      <div id="panel-date" class="edit-panel" hidden><label class="date-toggle"><input id="date-on" type="checkbox"> Show date</label><input id="date-input" type="date" aria-label="Date"><p class="panel-hint">Drag the date on the photo to move it.</p></div>
+      <div id="panel-filter" class="edit-panel" hidden><div id="filter-list"></div><label id="strength-wrap" class="panel-range">Intensity <input id="strength" type="range" min="0" max="100" value="100"></label></div>
+      <div id="panel-retake" class="edit-panel" hidden><p class="panel-hint">Choose a photo to retake.</p><div id="retake-list"></div></div>
+      <div id="panel-frame" class="edit-panel" hidden><p class="panel-hint">Matching photo counts keep your photos. Other frames start a new session.</p><div id="frame-list"></div></div>
+    </div>
+    <div class="download-bar"><a id="btn-download" class="primary" download="polaroid.png"><svg aria-hidden="true"
+  class="lucide lucide-download"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+</svg>
+<span>Download Photo</span></a></div>
+    <dialog id="reset-dialog" aria-labelledby="reset-title"><form method="dialog"><h2 id="reset-title">Start over?</h2><p>Your current photos and edits will be cleared.</p><div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button id="btn-retake" value="confirm" class="primary">Start Over</button></div></form></dialog>
+    <dialog id="frame-dialog" aria-labelledby="frame-dialog-title"><form method="dialog"><h2 id="frame-dialog-title">Change frame?</h2><p id="frame-dialog-message"></p><div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button id="btn-frame-confirm" value="confirm" class="primary">Start New Session</button></div></form></dialog>
   </section>
 </main>
 <footer>MADE FOR THE MOMENTS YOU KEEP.</footer>

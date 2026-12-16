@@ -199,6 +199,15 @@ const video = $('video');
 const canvas = $('stage-canvas');
 const ctx = canvas.getContext('2d');
 
+function syncEditorViewport() {
+  const height = Math.round(window.visualViewport?.height || window.innerHeight);
+  document.documentElement.style.setProperty('--editor-vh', `${height}px`);
+  document.body.classList.toggle('short-editor', height < 500);
+}
+syncEditorViewport();
+window.visualViewport?.addEventListener('resize', syncEditorViewport);
+window.addEventListener('resize', syncEditorViewport);
+
 let tpl = null;        // template dipilih
 let tplImg = null;     // HTMLImageElement
 let shots = [];        // satu untuk setiap slot; null = belum diambil
@@ -210,6 +219,8 @@ let busy = false;
 let raf = 0;
 
 function show(name) {
+  document.body.classList.toggle('editing', name === 'result');
+  if ($('screen-' + name).classList.contains('active')) return;
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   $('screen-' + name).classList.add('active');
 }
@@ -740,6 +751,8 @@ for (const id of ['text-input', 'date-on', 'date-input', 'text-font', 'text-colo
 }
 
 function resetEdits() {
+  frameChoiceJob++;
+  closePanel();
   filterId = 'none';
   textPos = null;
   base = null;
@@ -759,11 +772,19 @@ function resetEdits() {
 function buildRetakeList() {
   const list = $('retake-list');
   list.replaceChildren();
-  $('retake-wrap').hidden = tpl.slots.length < 2;
   tpl.slots.forEach((_, i) => {
     const b = document.createElement('button');
-    b.className = 'ghost';
-    b.textContent = i + 1;
+    b.className = 'retake-thumb';
+    b.type = 'button';
+    const thumb = document.createElement('canvas');
+    thumb.width = thumb.height = 80;
+    const x = thumb.getContext('2d');
+    const shot = shots[i];
+    const scale = Math.max(80 / shot.width, 80 / shot.height);
+    x.drawImage(shot, (80 - shot.width * scale) / 2, (80 - shot.height * scale) / 2, shot.width * scale, shot.height * scale);
+    const number = document.createElement('span');
+    number.textContent = `Photo ${i + 1}`;
+    b.append(thumb, number);
     b.setAttribute('aria-label', `Retake photo ${i + 1}`);
     b.onclick = () => {
       retake = { i, shot: shots[i] };
@@ -774,12 +795,90 @@ function buildRetakeList() {
   });
 }
 
+let activeTool = null;
+let panelTimer = 0;
+let frameChoiceJob = 0;
+let pendingFrame = null;
+function closePanel() {
+  activeTool = null;
+  $('screen-result').classList.remove('panel-open');
+  const shell = $('edit-panel-shell');
+  shell.classList.remove('is-open');
+  document.querySelectorAll('.tool-button').forEach((b) => {
+    b.classList.remove('is-active');
+    b.setAttribute('aria-expanded', 'false');
+  });
+  clearTimeout(panelTimer);
+  panelTimer = setTimeout(() => {
+    if (!activeTool) document.querySelectorAll('.edit-panel').forEach((p) => p.hidden = true);
+  }, 200);
+}
+function setTool(name) {
+  if (activeTool === name) { closePanel(); return; }
+  clearTimeout(panelTimer);
+  activeTool = name;
+  $('screen-result').classList.add('panel-open');
+  document.querySelectorAll('.edit-panel').forEach((p) => p.hidden = p.id !== 'panel-' + name);
+  document.querySelectorAll('.tool-button').forEach((b) => {
+    const selected = b.dataset.tool === name;
+    b.classList.toggle('is-active', selected);
+    b.setAttribute('aria-expanded', String(selected));
+  });
+  $('edit-panel-shell').classList.add('is-open');
+}
+document.querySelectorAll('.tool-button').forEach((b) => b.onclick = () => setTool(b.dataset.tool));
+
+function buildFrameList() {
+  const list = $('frame-list');
+  list.replaceChildren();
+  for (const frame of TEMPLATES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'frame-thumb';
+    b.setAttribute('aria-pressed', String(frame.id === tpl.id));
+    const img = document.createElement('img');
+    img.src = frame.src;
+    img.loading = 'lazy';
+    img.alt = '';
+    const label = document.createElement('span');
+    label.textContent = frame.name.replace(/ \(\d+ photos\)$/, '');
+    const count = document.createElement('small');
+    count.textContent = `${frame.slots.length} ${frame.slots.length === 1 ? 'photo' : 'photos'}`;
+    b.append(img, label, count);
+    b.onclick = async () => {
+      if (frame.id === tpl.id) return;
+      if (frame.slots.length !== shots.length) {
+        pendingFrame = frame;
+        $('frame-dialog-message').textContent = `${frame.name} needs ${frame.slots.length} photos. Your current photos and edits will be cleared.`;
+        $('frame-dialog').showModal();
+        return;
+      }
+      const job = ++frameChoiceJob;
+      b.disabled = true;
+      try {
+        const image = await loadImage(frame.src);
+        if (job !== frameChoiceJob || !$('screen-result').classList.contains('active')) return;
+        tpl = frame;
+        tplImg = image;
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        base = null;
+        buildFrameList();
+        renderResult();
+      } finally { b.disabled = false; }
+    };
+    list.appendChild(b);
+  }
+}
+
 // Filter dan teks kekal bila ulang satu gambar.
 function finish() {
   stopCamera();
   retake = null;
+  closePanel();
   buildFilterList();
   buildRetakeList();
+  buildFrameList();
   renderResult();
 }
 
@@ -801,5 +900,7 @@ $('btn-back').onclick = () => {
   stopCamera();
   show('pick');
 };
-$('btn-retake').onclick = () => { shots.fill(null); retake = null; openCamera(); };
-$('btn-new').onclick = () => show('pick');
+$('btn-result-back').onclick = () => { closePanel(); show('pick'); };
+$('btn-reset-open').onclick = () => $('reset-dialog').showModal();
+$('btn-retake').onclick = () => { shots.fill(null); retake = null; resetEdits(); openCamera(); };
+$('btn-frame-confirm').onclick = () => { if (pendingFrame) selectTemplate(pendingFrame); pendingFrame = null; };
