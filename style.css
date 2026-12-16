@@ -11,3 +11,12 @@
 @media(max-width:560px){.brand-logo{width:48px;height:48px}}
 html,body{background:#fff}
 .site-header{background:var(--paper)}
+@font-face{font-family:'DM Sans';src:url('assets/fonts/dm-sans-latin.woff2') format('woff2');font-style:normal;font-weight:400 800;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('assets/fonts/fraunces-latin.woff2') format('woff2');font-style:normal;font-weight:400 800;font-display:swap}
+html,body{font-family:'DM Sans',Arial,sans-serif}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.055em}
+.tpl span,.editor-title{font-family:'Fraunces',Georgia,serif;font-weight:600}
+.header-note{font-family:'Fraunces',Georgia,serif}
+.site-header{height:82px}
+.brand-logo{width:64px;height:64px}
+@media(max-width:560px){.site-header{height:70px}.brand-logo{width:56px;height:56px}}
