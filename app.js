@@ -318,42 +318,54 @@ function slotGeom(slot) {
   };
 }
 
-function clipSlot(c, slot) {
-  const [tl, tr, br, bl] = slot;
-  c.beginPath();
-  c.moveTo(...tl); c.lineTo(...tr); c.lineTo(...br); c.lineTo(...bl); c.closePath();
-  c.clip();
+// Compose a slot on its own canvas, then mask it to the frame shape.
+// This avoids Safari losing the clip when a camera frame is drawn.
+const slotLayer = document.createElement('canvas');
+function paintSlot(c, slot, paint) {
+  const xs = slot.map((p) => p[0]), ys = slot.map((p) => p[1]);
+  const left = Math.floor(Math.min(...xs)) - 1;
+  const top = Math.floor(Math.min(...ys)) - 1;
+  slotLayer.width = Math.ceil(Math.max(...xs)) - left + 1;
+  slotLayer.height = Math.ceil(Math.max(...ys)) - top + 1;
+  const layer = slotLayer.getContext('2d');
+  paint(layer, left, top);
+  layer.setTransform(1, 0, 0, 1, 0, 0);
+  layer.globalCompositeOperation = 'destination-in';
+  layer.fillStyle = '#000';
+  layer.beginPath();
+  slot.forEach(([x, y], i) => i ? layer.lineTo(x - left, y - top) : layer.moveTo(x - left, y - top));
+  layer.closePath();
+  layer.fill();
+  c.drawImage(slotLayer, left, top);
 }
 
 // Slot kosong: tutup gambar asal dalam template dengan latar kosong + nombor slot.
 function drawPlaceholder(c, slot, n) {
   const g = slotGeom(slot);
-  c.save();
-  clipSlot(c, slot);
-  c.translate(g.cx, g.cy);
-  c.rotate(g.ang);
-  c.fillStyle = '#241a1d';
-  c.fillRect(-g.w/2 - 2, -g.h/2 - 2, g.w + 4, g.h + 4);
-  c.fillStyle = 'rgba(245,236,230,.35)';
-  c.font = `600 ${Math.round(Math.min(g.w, g.h) * 0.3)}px system-ui, sans-serif`;
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText(String(n), 0, 0);
-  c.restore();
+  paintSlot(c, slot, (layer, left, top) => {
+    layer.fillStyle = '#241a1d';
+    layer.fillRect(0, 0, slotLayer.width, slotLayer.height);
+    layer.translate(g.cx - left, g.cy - top);
+    layer.rotate(g.ang);
+    layer.fillStyle = 'rgba(245,236,230,.35)';
+    layer.font = `600 ${Math.round(Math.min(g.w, g.h) * 0.3)}px system-ui, sans-serif`;
+    layer.textAlign = 'center';
+    layer.textBaseline = 'middle';
+    layer.fillText(String(n), 0, 0);
+  });
 }
 
 // Lukis sumber (video/canvas) ke dalam slot quad: cover-fit, diputar ikut sudut slot.
 function drawIntoSlot(c, slot, src, sw, sh, mirror) {
   const g = slotGeom(slot);
-  c.save();
-  clipSlot(c, slot);
-  c.translate(g.cx, g.cy);
-  c.rotate(g.ang);
-  if (mirror) c.scale(-1, 1);
-  const scale = Math.max(g.w / sw, g.h / sh);
-  const dw = sw * scale, dh = sh * scale;
-  c.drawImage(src, -dw/2, -dh/2, dw, dh);
-  c.restore();
+  paintSlot(c, slot, (layer, left, top) => {
+    layer.translate(g.cx - left, g.cy - top);
+    layer.rotate(g.ang);
+    if (mirror) layer.scale(-1, 1);
+    const scale = Math.max(g.w / sw, g.h / sh);
+    const dw = sw * scale, dh = sh * scale;
+    layer.drawImage(src, -dw/2, -dh/2, dw, dh);
+  });
 }
 
 // Lukis semula bahagian template yang patut berada di atas selfie.
