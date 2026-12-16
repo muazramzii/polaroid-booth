@@ -751,7 +751,6 @@ for (const id of ['text-input', 'date-on', 'date-input', 'text-font', 'text-colo
 }
 
 function resetEdits() {
-  frameChoiceJob++;
   closePanel();
   filterId = 'none';
   textPos = null;
@@ -797,8 +796,6 @@ function buildRetakeList() {
 
 let activeTool = null;
 let panelTimer = 0;
-let frameChoiceJob = 0;
-let pendingFrame = null;
 function closePanel() {
   activeTool = null;
   $('screen-result').classList.remove('panel-open');
@@ -828,49 +825,6 @@ function setTool(name) {
 }
 document.querySelectorAll('.tool-button').forEach((b) => b.onclick = () => setTool(b.dataset.tool));
 
-function buildFrameList() {
-  const list = $('frame-list');
-  list.replaceChildren();
-  for (const frame of TEMPLATES) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'frame-thumb';
-    b.setAttribute('aria-pressed', String(frame.id === tpl.id));
-    const img = document.createElement('img');
-    img.src = frame.src;
-    img.loading = 'lazy';
-    img.alt = '';
-    const label = document.createElement('span');
-    label.textContent = frame.name.replace(/ \(\d+ photos\)$/, '');
-    const count = document.createElement('small');
-    count.textContent = `${frame.slots.length} ${frame.slots.length === 1 ? 'photo' : 'photos'}`;
-    b.append(img, label, count);
-    b.onclick = async () => {
-      if (frame.id === tpl.id) return;
-      if (frame.slots.length !== shots.length) {
-        pendingFrame = frame;
-        $('frame-dialog-message').textContent = `${frame.name} needs ${frame.slots.length} photos. Your current photos and edits will be cleared.`;
-        $('frame-dialog').showModal();
-        return;
-      }
-      const job = ++frameChoiceJob;
-      b.disabled = true;
-      try {
-        const image = await loadImage(frame.src);
-        if (job !== frameChoiceJob || !$('screen-result').classList.contains('active')) return;
-        tpl = frame;
-        tplImg = image;
-        canvas.width = image.naturalWidth;
-        canvas.height = image.naturalHeight;
-        base = null;
-        buildFrameList();
-        renderResult();
-      } finally { b.disabled = false; }
-    };
-    list.appendChild(b);
-  }
-}
-
 // Filter dan teks kekal bila ulang satu gambar.
 function finish() {
   stopCamera();
@@ -878,7 +832,6 @@ function finish() {
   closePanel();
   buildFilterList();
   buildRetakeList();
-  buildFrameList();
   renderResult();
 }
 
@@ -903,4 +856,3 @@ $('btn-back').onclick = () => {
 $('btn-result-back').onclick = () => { closePanel(); show('pick'); };
 $('btn-reset-open').onclick = () => $('reset-dialog').showModal();
 $('btn-retake').onclick = () => { shots.fill(null); retake = null; resetEdits(); openCamera(); };
-$('btn-frame-confirm').onclick = () => { if (pendingFrame) selectTemplate(pendingFrame); pendingFrame = null; };
