@@ -42,3 +42,6 @@ h1{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.055em}
 .brand-name{display:flex;flex-direction:column;gap:1px}
 .brand-first{color:#1766ae}
 .brand-second{color:#c94e17}
+#screen-pick .eyebrow{color:#c94e17}
+#screen-pick .eyebrow-line{background:#c94e17}
+.header-note{font-style:normal}
