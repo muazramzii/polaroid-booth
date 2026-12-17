@@ -2,6 +2,49 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
+    id: 'love-note', name: 'Love Note', src: 'templates/love-note.jpg',
+    slots: [[[77,259],[633,259],[633,827],[77,827]]],
+  },
+  {
+    id: 'taped-heart', name: 'Taped Heart', src: 'templates/taped-heart.jpg',
+    slots: [[[147,119],[490,119],[490,458],[147,458]]],
+  },
+  {
+    id: 'memories', name: 'Memories (3 photos)', src: 'templates/memories.jpg',
+    slots: [
+      [[79,310],[359,310],[359,690],[79,690]],
+      [[368,143],[643,143],[643,515],[368,515]],
+      [[326,735],[596,735],[596,1099],[326,1099]],
+    ],
+  },
+  {
+    id: 'gold-curtain', name: 'Gold Curtain (4 photos)', src: 'templates/gold-curtain.jpg',
+    slots: [
+      [[20,98],[271,39],[349,315],[93,385]],
+      [[386,212],[644,262],[591,531],[336,486]],
+      [[43,515],[299,483],[331,757],[77,793]],
+      [[389,718],[642,769],[589,1034],[330,986]],
+    ],
+  },
+  {
+    id: 'starry-night', name: 'Starry Night (4 photos)', src: 'templates/starry-night.jpg',
+    slots: [
+      [[29,111],[277,50],[358,329],[100,400]],
+      [[382,288],[639,337],[586,610],[330,563]],
+      [[45,602],[300,573],[329,843],[74,875]],
+      [[396,744],[653,792],[602,1067],[344,1015]],
+    ],
+  },
+  {
+    id: 'seaside', name: 'Seaside (4 photos)', src: 'templates/seaside.jpg',
+    slots: [
+      [[29,122],[307,57],[392,357],[111,432]],
+      [[416,315],[698,361],[636,672],[356,615]],
+      [[47,663],[326,628],[363,920],[81,958]],
+      [[432,817],[704,866],[644,1167],[374,1124]],
+    ],
+  },
+  {
     id: 'heart-collage', name: 'Heart Collage (4 photos)', src: 'templates/heart-collage.jpg',
     slots: [
       [[19,16],[349,16],[349,319],[19,319]],
