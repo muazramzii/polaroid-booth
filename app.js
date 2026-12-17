@@ -149,8 +149,8 @@ const TEMPLATES = [
     ],
   },
   {
-    id: 'vintage', name: 'Vintage', src: 'templates/vintage.jpg',
-    slots: [[[125,70],[615,70],[615,573],[125,573]]],
+    id: 'vintage', name: 'Vintage', src: 'templates/vintage-white.png',
+    slots: [[[209,122],[1033,122],[1033,967],[209,967]]],
   },
   {
     id: 'heart', name: 'Heart', src: 'templates/heart.jpg',
