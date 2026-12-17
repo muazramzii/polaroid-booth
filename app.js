@@ -2,6 +2,19 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
+    id: 'memories-beige', name: 'Memories Beige (4 photos)', src: 'templates/memories-beige.jpg',
+    slots: [
+      [[80,224],[314,220],[319,524],[85,527]],
+      [[379,219],[613,218],[608,520],[374,522]],
+      [[86,658],[319,654],[323,955],[90,958]],
+      [[380,669],[613,664],[619,966],[386,969]],
+    ],
+  },
+  {
+    id: 'pink-heart-polaroid', name: 'Pink Heart Polaroid', src: 'templates/pink-heart-polaroid.jpg',
+    slots: [[[77,299],[550,229],[646,856],[170,927]]],
+  },
+  {
     id: 'cats-valentine', name: 'Cats Valentine (3 photos)', src: 'templates/cats-valentine.jpg',
     slots: [
       [[344,46],[568,46],[568,295],[344,295]],
