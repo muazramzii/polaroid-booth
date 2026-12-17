@@ -2,6 +2,21 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
+    id: 'snoopy-moments', name: 'Snoopy Moments (2 photos)', src: 'templates/snoopy-moments.jpg',
+    slots: [
+      [[342,159],[642,200],[588,600],[287,559]],
+      [[130,689],[419,673],[443,1058],[148,1076]],
+    ],
+  },
+  {
+    id: 'zootopia-orange', name: 'Zootopia Orange (3 photos)', src: 'templates/zootopia-orange.jpg',
+    slots: [
+      [[38,140],[283,140],[283,433],[38,433]],
+      [[283,551],[715,551],[715,820],[283,820]],
+      [[27,942],[406,942],[406,1259],[27,1259]],
+    ],
+  },
+  {
     id: 'linen-strip', name: 'Linen Strip (3 photos)', src: 'templates/linen-strip.jpg',
     slots: [
       [[223,104],[527,108],[521,453],[215,450]],
