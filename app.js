@@ -2,6 +2,39 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
+    id: 'heart-collage', name: 'Heart Collage (4 photos)', src: 'templates/heart-collage.jpg',
+    slots: [
+      [[19,16],[349,16],[349,319],[19,319]],
+      [[19,334],[349,334],[349,637],[19,637]],
+      [[19,652],[349,652],[349,955],[19,955]],
+      [[19,970],[349,970],[349,1275],[19,1275]],
+    ],
+  },
+  {
+    id: 'birthday-monkeys', name: 'Birthday Monkeys', src: 'templates/birthday-monkeys.jpg',
+    slots: [[[159,301],[513,301],[513,684],[159,684]]],
+  },
+  {
+    id: 'birthday-party', name: 'Birthday Party', src: 'templates/birthday-party.jpg',
+    slots: [[[218,478],[568,478],[568,839],[218,839]]],
+  },
+  {
+    id: 'taped-polaroid', name: 'Taped Polaroid', src: 'templates/taped-polaroid.jpg',
+    slots: [[[139,282],[602,282],[602,882],[139,882]]],
+  },
+  {
+    id: 'pink-flower', name: 'Pink Flower', src: 'templates/pink-flower.jpg',
+    slots: [[[174,188],[567,188],[567,591],[174,591]]],
+  },
+  {
+    id: 'white-polaroid', name: 'White Polaroid', src: 'templates/white-polaroid.jpg',
+    slots: [[[104,246],[570,246],[570,870],[104,870]]],
+  },
+  {
+    id: 'heart-sticker', name: 'Heart Sticker', src: 'templates/heart-sticker.jpg',
+    slots: [[[51,131],[289,131],[289,431],[51,431]]],
+  },
+  {
     id: 'classic-three', name: 'Classic Three (3 photos)', src: 'templates/classic-three.jpg',
     slots: [
       [[59,0],[612,0],[612,318],[59,318]],
