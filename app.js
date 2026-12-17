@@ -2,6 +2,30 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
+    id: 'cats-valentine', name: 'Cats Valentine (3 photos)', src: 'templates/cats-valentine.jpg',
+    slots: [
+      [[344,46],[568,46],[568,295],[344,295]],
+      [[18,439],[275,439],[275,722],[18,722]],
+      [[331,827],[566,827],[566,1088],[331,1088]],
+    ],
+  },
+  {
+    id: 'cats-love', name: 'Cats Love (3 photos)', src: 'templates/cats-love.jpg',
+    slots: [
+      [[421,54],[685,54],[685,324],[421,324]],
+      [[83,508],[342,508],[342,796],[83,796]],
+      [[363,921],[623,921],[623,1188],[363,1188]],
+    ],
+  },
+  {
+    id: 'marmot-love', name: 'Marmot Love (3 photos)', src: 'templates/marmot-love.jpg',
+    slots: [
+      [[363,89],[657,89],[657,389],[363,389]],
+      [[21,423],[322,423],[322,730],[21,730]],
+      [[358,831],[651,831],[651,1129],[358,1129]],
+    ],
+  },
+  {
     id: 'snoopy-moments', name: 'Snoopy Moments (2 photos)', src: 'templates/snoopy-moments.jpg',
     slots: [
       [[342,159],[642,200],[588,600],[287,559]],
