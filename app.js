@@ -2,6 +2,22 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
+    id: 'linen-strip', name: 'Linen Strip (3 photos)', src: 'templates/linen-strip.jpg',
+    slots: [
+      [[223,104],[527,108],[521,453],[215,450]],
+      [[214,487],[521,492],[516,836],[207,832]],
+      [[206,870],[515,875],[511,1220],[199,1216]],
+    ],
+  },
+  {
+    id: 'city-strip', name: 'City Strip (3 photos)', src: 'templates/city-strip.jpg',
+    slots: [
+      [[207,166],[569,166],[569,434],[207,434]],
+      [[207,489],[569,489],[569,758],[207,758]],
+      [[207,813],[569,813],[569,1082],[207,1082]],
+    ],
+  },
+  {
     id: 'birthday-monkey-collage', name: 'Birthday Monkey Collage (5 photos)', src: 'templates/birthday-monkey-collage.jpg',
     slots: [
       [[194,175],[421,236],[380,453],[144,381]],
