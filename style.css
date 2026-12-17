@@ -37,11 +37,8 @@ h1{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.055em}
   #retake-list button{width:38px;height:38px}
   .result-actions{padding-top:16px;gap:8px}
 }
-.brand-name{font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:700;line-height:.95;letter-spacing:-.035em;color:#a85a24}
-@media(max-width:560px){.brand-name{font-size:16px}}
-.brand-name{display:flex;flex-direction:column;gap:1px}
-.brand-first{color:#1766ae}
-.brand-second{color:#c94e17}
+.brand-name{font-family:'Fraunces',Georgia,serif;font-size:30px;font-weight:600;font-style:normal;line-height:1.1;letter-spacing:-.8px;color:#292824;white-space:nowrap}
+@media(max-width:560px){.brand-name{font-size:24px;margin-right:8px}}
 #screen-pick .eyebrow{color:#c94e17}
 #screen-pick .eyebrow-line{background:#c94e17}
 .header-note{font-style:normal}
