@@ -2,6 +2,55 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
+    id: 'classic-three', name: 'Classic Three (3 photos)', src: 'templates/classic-three.jpg',
+    slots: [
+      [[59,0],[612,0],[612,318],[59,318]],
+      [[59,346],[612,346],[612,721],[59,721]],
+      [[59,749],[612,749],[612,1118],[59,1118]],
+    ],
+  },
+  {
+    id: 'dark-film', name: 'Dark Film (3 photos)', src: 'templates/dark-film.jpg',
+    slots: [
+      [[89,34],[588,34],[588,373],[89,373]],
+      [[89,420],[588,420],[588,767],[89,767]],
+      [[89,817],[588,817],[588,1153],[89,1153]],
+    ],
+  },
+  {
+    id: 'minions-duo', name: 'Minions Duo (3 photos)', src: 'templates/minions-duo.jpg',
+    slots: [
+      [[0,0],[369,0],[369,406],[0,406]],
+      [[0,432],[369,432],[369,842],[0,842]],
+      [[0,864],[369,864],[369,1274],[0,1274]],
+    ],
+  },
+  {
+    id: 'meme-duo', name: 'Meme Duo (4 photos)', src: 'templates/meme-duo.jpg',
+    slots: [
+      [[34,0],[300,0],[300,318],[34,318]],
+      [[34,319],[300,319],[300,679],[34,679]],
+      [[34,680],[300,680],[300,1037],[34,1037]],
+      [[34,1038],[300,1038],[300,1308],[34,1308]],
+    ],
+  },
+  {
+    id: 'silly-duo', name: 'Silly Duo (4 photos)', src: 'templates/silly-duo.jpg',
+    slots: [
+      [[67,3],[379,3],[379,315],[67,315]],
+      [[67,328],[379,328],[379,638],[67,638]],
+      [[67,653],[379,653],[379,966],[67,966]],
+      [[67,978],[379,978],[379,1290],[67,1290]],
+    ],
+  },
+  {
+    id: 'two-polaroids', name: 'Two Polaroids (2 photos)', src: 'templates/two-polaroids.jpg',
+    slots: [
+      [[58,228],[362,214],[370,628],[99,644]],
+      [[421,288],[685,318],[646,735],[393,706]],
+    ],
+  },
+  {
     id: 'meme', name: 'Meme (4 photos)', src: 'templates/meme.jpg',
     slots: [
       [[6,39],[350,39],[350,301],[6,301]],
