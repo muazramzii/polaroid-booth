@@ -2,6 +2,36 @@
 // Slot = 4 penjuru [kiriAtas, kananAtas, kananBawah, kiriBawah] dalam piksel gambar asal.
 const TEMPLATES = [
   {
+    id: 'sketch-trio', name: 'Sketch Trio (3 photos)', src: 'templates/sketch-trio.jpg',
+    slots: [
+      [[136,179],[379,169],[389,399],[148,405]],
+      [[427,371],[661,432],[604,654],[373,591]],
+      [[96,653],[338,618],[368,847],[130,874]],
+    ],
+  },
+  {
+    id: 'dog-polaroid', name: 'Dog Polaroid', src: 'templates/dog-polaroid.jpg',
+    slots: [[[160,310],[571,310],[571,859],[160,859]]],
+  },
+  {
+    id: 'nine-grid', name: 'Nine Grid (9 photos)', src: 'templates/nine-grid.jpg',
+    slots: [
+      [[49,54],[220,54],[220,284],[49,284]],
+      [[276,54],[448,54],[448,284],[276,284]],
+      [[503,54],[675,54],[675,284],[503,284]],
+      [[49,387],[220,387],[220,617],[49,617]],
+      [[276,387],[448,387],[448,617],[276,617]],
+      [[503,387],[675,387],[675,617],[503,617]],
+      [[49,724],[220,724],[220,954],[49,954]],
+      [[276,724],[448,724],[448,954],[276,954]],
+      [[503,724],[675,724],[675,954],[503,954]],
+    ],
+  },
+  {
+    id: 'plain-polaroid', name: 'Plain Polaroid', src: 'templates/plain-polaroid.jpg',
+    slots: [[[80,117],[652,117],[652,879],[80,879]]],
+  },
+  {
     id: 'six-hearts', name: 'Six Hearts (6 photos)', src: 'templates/six-hearts.jpg',
     slots: [
       [[56,79],[313,79],[313,342],[56,342]],
