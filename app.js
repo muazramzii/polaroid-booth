@@ -46,8 +46,11 @@ const TEMPLATES = [
   {
     id: 'two-polaroids', name: 'Two Polaroids (2 photos)', src: 'templates/two-polaroids.jpg',
     slots: [
-      [[58,228],[362,214],[370,628],[99,644]],
-      [[421,288],[685,318],[646,735],[393,706]],
+      // clip: foto kiri sebahagiannya ditindih kad kanan.
+      Object.assign([[70,235],[364,214],[384,607],[98,628]], {
+        clip: [[70,235],[364,214],[376,390],[356,608],[98,628]],
+      }),
+      [[412,287],[691,318],[655,696],[374,675]],
     ],
   },
   {
@@ -393,7 +396,7 @@ function paintSlot(c, slot, paint) {
   layer.globalCompositeOperation = 'destination-in';
   layer.fillStyle = '#000';
   layer.beginPath();
-  slot.forEach(([x, y], i) => i ? layer.lineTo(x - left, y - top) : layer.moveTo(x - left, y - top));
+  (slot.clip || slot).forEach(([x, y], i) => i ? layer.lineTo(x - left, y - top) : layer.moveTo(x - left, y - top));
   layer.closePath();
   layer.fill();
   c.drawImage(slotLayer, left, top);
@@ -450,8 +453,10 @@ function render(c, withLive) {
       drawIntoSlot(c, slot, shots[i], shots[i].width, shots[i].height, false);
       return;
     }
+    // Belum giliran: biarkan gambar asal template. Template 1 gambar terus ke slot snap.
+    if (i !== nextSlot()) return;
     drawPlaceholder(c, slot, i + 1);
-    if (withLive && i === nextSlot() && video.videoWidth) {
+    if (withLive && video.videoWidth) {
       const f = grabFrame();
       drawIntoSlot(c, slot, f, f.width, f.height, isMirrored());
     }
