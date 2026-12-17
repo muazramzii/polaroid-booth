@@ -627,13 +627,24 @@ function drawPlaceholder(c, slot, n) {
 // Lukis sumber (video/canvas) ke dalam slot quad: cover-fit, diputar ikut sudut slot.
 function drawIntoSlot(c, slot, src, sw, sh, mirror) {
   const g = slotGeom(slot);
+  // Cover the entire quad in its rotated coordinate space. Using the average
+  // edge lengths leaves uncovered corners on trapezoid and perspective slots.
+  const cos = Math.cos(g.ang), sin = Math.sin(g.ang);
+  const corners = slot.map(([x, y]) => {
+    const dx = x - g.cx, dy = y - g.cy;
+    return [dx * cos + dy * sin, dy * cos - dx * sin];
+  });
+  const xs = corners.map(([x]) => x), ys = corners.map(([, y]) => y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
+  const scale = Math.max((maxX - minX + 2) / sw, (maxY - minY + 2) / sh);
+  const dw = sw * scale, dh = sh * scale;
   paintSlot(c, slot, (layer, left, top) => {
     layer.translate(g.cx - left, g.cy - top);
     layer.rotate(g.ang);
     if (mirror) layer.scale(-1, 1);
-    const scale = Math.max(g.w / sw, g.h / sh);
-    const dw = sw * scale, dh = sh * scale;
-    layer.drawImage(src, -dw/2, -dh/2, dw, dh);
+    layer.drawImage(src, (mirror ? -centerX : centerX) - dw / 2, centerY - dh / 2, dw, dh);
   });
 }
 
