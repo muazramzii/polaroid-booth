@@ -471,6 +471,7 @@ let tplImg = null;     // HTMLImageElement
 let shots = [];        // satu untuk setiap slot; null = belum diambil
 let retake = null;     // {i, shot} semasa ulang satu gambar
 let facing = 'user';   // 'user' = depan, 'environment' = belakang
+let flashEnabled = false;
 let camSession = 0;
 let stream = null;
 let busy = false;
@@ -563,6 +564,7 @@ async function startCamera() {
 function stopCamera() {
   camSession++;
   cancelAnimationFrame(raf);
+  $('capture-light').hidden = true;
   if (stream) stream.getTracks().forEach((t) => t.stop());
   stream = null;
   video.srcObject = null;
@@ -712,6 +714,7 @@ function setButtons(disabled) {
   $('btn-timer').disabled = disabled;
   $('btn-gallery').disabled = disabled;
   $('btn-flip').disabled = disabled;
+  $('btn-flash').disabled = disabled;
   if (disabled) closeMenu();
 }
 
@@ -721,11 +724,41 @@ function flash() {
   setTimeout(() => (f.hidden = true), 400);
 }
 
+function updateFlashButton() {
+  $('btn-flash').textContent = flashEnabled ? 'Flash on' : 'Flash off';
+  $('btn-flash').setAttribute('aria-pressed', String(flashEnabled));
+}
+
+// Rear cameras can expose a hardware torch. Front cameras use the display.
+async function setTorch(on) {
+  const track = stream?.getVideoTracks()[0];
+  try {
+    if (!track?.getCapabilities?.().torch) return false;
+    await track.applyConstraints({ advanced: [{ torch: on }] });
+    return true;
+  } catch { return false; }
+}
+
+async function captureFrame() {
+  if (!flashEnabled) return snapFrame();
+  const rear = !isMirrored();
+  const torch = rear && await setTorch(true);
+  const light = $('capture-light');
+  if (!torch) light.hidden = false;
+  try {
+    await sleep(220);
+    return snapFrame();
+  } finally {
+    light.hidden = true;
+    if (torch) await setTorch(false);
+  }
+}
+
 // Snap terus: satu tekan = satu gambar (isi slot kosong seterusnya).
 async function snapNow() {
   if (busy || !video.videoWidth) return;
   busy = true; setButtons(true);
-  shots[nextSlot()] = snapFrame();
+  shots[nextSlot()] = await captureFrame();
   flash();
   updateInfo();
   await sleep(350);
@@ -741,7 +774,7 @@ async function snapTimer(sec) {
     while (nextSlot() >= 0) {
       updateInfo();
       await countdown(sec);
-      shots[nextSlot()] = snapFrame();
+      shots[nextSlot()] = await captureFrame();
       flash();
       await sleep(700);
     }
@@ -1107,6 +1140,8 @@ function finish() {
 }
 
 $('btn-snap').onclick = snapNow;
+$('btn-flash').onclick = () => { flashEnabled = !flashEnabled; updateFlashButton(); };
+updateFlashButton();
 $('btn-gallery').onclick = () => $('file-input').click();
 $('file-input').onchange = (e) => {
   const files = [...e.target.files];

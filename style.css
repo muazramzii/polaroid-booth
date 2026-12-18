@@ -46,6 +46,9 @@ h1{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.055em}
 .header-note{font-style:normal}
 .tpl span{font-family:Arial,Helvetica,sans-serif;font-weight:600;letter-spacing:0}
 .stage{background:#fff}
+#capture-light{position:fixed;inset:0;z-index:20;background:#fff;pointer-events:none}
+#btn-flash{min-height:44px}
+#btn-flash[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
 #screen-pick h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Arial,sans-serif;font-weight:700;letter-spacing:-.05em}
 /* Compact result editor */
 body.editing{height:100dvh;overflow:hidden;background:var(--paper)}
