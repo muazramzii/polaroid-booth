@@ -480,6 +480,7 @@ let raf = 0;
 
 function show(name) {
   document.body.classList.toggle('editing', name === 'result');
+  document.body.classList.toggle('camera-screen', name === 'camera');
   if ($('screen-' + name).classList.contains('active')) return;
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   $('screen-' + name).classList.add('active');

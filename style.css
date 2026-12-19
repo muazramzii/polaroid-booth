@@ -111,3 +111,23 @@ body.editing.short-editor .preview-dock{flex:0 0 142px;min-height:142px}
 body.editing.short-editor #result-img,body.editing.short-editor #screen-result.panel-open #result-img{max-height:126px}
 body.editing.short-editor .download-bar{position:sticky;bottom:0;z-index:6}
 body.editing,body.editing main,#screen-result,#screen-result .preview-dock,#screen-result .tool-bar,#screen-result .edit-panel-shell,#screen-result .download-bar{background:#fff}
+/* Keep the complete camera flow inside the visible viewport. */
+body.camera-screen{height:var(--editor-vh,100dvh);overflow:hidden;background:#fff}
+body.camera-screen .site-header,body.camera-screen footer{display:none}
+body.camera-screen main{width:100%;max-width:none;height:var(--editor-vh,100dvh);min-height:0;padding:0;flex:none;display:flex}
+#screen-camera.active{display:flex}
+#screen-camera{width:min(100%,760px);height:100%;min-height:0;margin:auto;flex-direction:column;background:#fff}
+#screen-camera .topbar{flex:0 0 54px;min-height:54px;margin:0;padding:0 16px;border-bottom:1px solid var(--line)}
+#screen-camera .topbar .text-button{min-height:44px;text-decoration:none}
+#screen-camera .page-heading{display:none}
+#screen-camera .stage{flex:1 1 auto;min-height:0;width:100%;margin:0;padding:10px;border:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+#screen-camera #stage-canvas{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 8px 24px #172d431b}
+#screen-camera #cam-error{flex:0 0 auto;margin:0;padding:8px 16px}
+#screen-camera .camera-controls{flex:0 0 auto;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;gap:8px}
+#screen-camera .actions{flex-wrap:nowrap;gap:8px}
+#screen-camera .secondary-actions>*{flex:1 1 0;min-width:0}
+#screen-camera .secondary-actions .secondary{min-height:44px;padding:8px 6px;justify-content:center;gap:0;text-align:center;font-size:12px;white-space:nowrap}
+#screen-camera .main-actions>*{flex:1 1 0;min-width:0}
+#screen-camera .main-actions .primary,#screen-camera .main-actions .secondary{width:100%;min-height:48px;padding:10px 12px;justify-content:center;gap:8px}
+#screen-camera .timer-wrap{position:relative}
+@media(max-height:500px){body.camera-screen{height:auto;min-height:var(--editor-vh,100dvh);overflow-y:auto}body.camera-screen main{height:auto;min-height:var(--editor-vh,100dvh)}#screen-camera{height:auto;min-height:var(--editor-vh,100dvh)}#screen-camera .stage{min-height:200px}#screen-camera #stage-canvas{max-height:50vh}}
