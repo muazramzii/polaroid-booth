@@ -472,6 +472,7 @@ let shots = [];        // satu untuk setiap slot; null = belum diambil
 let retake = null;     // {i, shot} semasa ulang satu gambar
 let facing = 'user';   // 'user' = depan, 'environment' = belakang
 let flashEnabled = false;
+let timerSeconds = 0;
 let camSession = 0;
 let stream = null;
 let busy = false;
@@ -839,10 +840,11 @@ $('btn-timer').onclick = (e) => {
   $('btn-timer').setAttribute('aria-expanded', String(!m.hidden));
 };
 $('timer-menu').onclick = (e) => {
-  const sec = Number(e.target.dataset.sec);
-  if (!sec) return;
+  const option = e.target.closest('[data-sec]');
+  if (!option) return;
+  timerSeconds = Number(option.dataset.sec);
+  $('btn-timer').innerHTML = `Timer${timerSeconds ? ` ${timerSeconds}s` : ''} <span aria-hidden="true">⌄</span>`;
   closeMenu();
-  snapTimer(sec);
 };
 document.addEventListener('click', closeMenu);
 
@@ -1139,7 +1141,19 @@ function finish() {
   renderResult();
 }
 
-$('btn-snap').onclick = snapNow;
+function takePhoto() {
+  if (timerSeconds) snapTimer(timerSeconds);
+  else snapNow();
+}
+$('btn-snap').onclick = takePhoto;
+document.addEventListener('keydown', (e) => {
+  if (!['AudioVolumeUp', 'AudioVolumeDown', 'VolumeUp', 'VolumeDown'].includes(e.code) &&
+      !['AudioVolumeUp', 'AudioVolumeDown', 'VolumeUp', 'VolumeDown'].includes(e.key)) return;
+  if (e.repeat || !$('screen-camera').classList.contains('active') || busy ||
+      $('btn-snap').disabled || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  takePhoto();
+});
 $('btn-flash').onclick = () => { flashEnabled = !flashEnabled; updateFlashButton(); };
 updateFlashButton();
 $('btn-gallery').onclick = () => $('file-input').click();
